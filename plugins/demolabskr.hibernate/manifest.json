@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "demolabskr.hibernate",
+  "name": "Hibernate",
+  "version": "1.0.0",
+  "author": "demolabskr",
+  "description": "Hibernate from the top bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Hibernate",
+    "description": "Hibernate from the top bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

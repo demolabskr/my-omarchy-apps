@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "demolabskr.suspend",
+  "name": "Suspend",
+  "version": "1.0.0",
+  "author": "demolabskr",
+  "description": "Suspend from the top bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Suspend",
+    "description": "Suspend from the top bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

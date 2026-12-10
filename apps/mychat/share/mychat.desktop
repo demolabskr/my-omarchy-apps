@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=MyChat
+Name[ko]=마이채팅
+Comment=Open Slack and Telegram side by side
+Comment[ko]=Slack과 텔레그램을 한 창에 열기
+Exec=mychat
+Icon=mychat
+Terminal=false
+StartupWMClass=mychat
+Categories=Network;Chat;
+Actions=Workspace;
+
+[Desktop Action Workspace]
+Name=Change Slack workspace
+Name[ko]=Slack 워크스페이스 변경
+Exec=mychat --settings

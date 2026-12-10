@@ -1,0 +1,8 @@
+{
+  "trigger.capture.screenrecord": {"title": "화면 녹화 (Alt + Print Screen)"},
+  "trigger.capture.screenrecord.no-audio": {"label": "소리 없음 (Ctrl + Alt + 1)"},
+  "trigger.capture.screenrecord.desktop-audio": {"label": "데스크톱 소리 (Ctrl + Alt + 2)"},
+  "trigger.capture.screenrecord.microphone": {"label": "데스크톱 + 마이크 (Ctrl + Alt + 3)"},
+  "trigger.capture.screenrecord.webcam": {"label": "데스크톱 + 마이크 + 웹캠 (Ctrl + Alt + 4)"},
+  "trigger.capture.screenrecord.mic-only": {"label": "마이크 소리만 (Ctrl + Alt + 5)", "icon": "", "action": "omarchy-capture-screenrecording --with-microphone-audio"}
+}

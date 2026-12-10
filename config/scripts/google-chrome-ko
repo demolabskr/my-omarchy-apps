@@ -1,0 +1,4 @@
+#!/bin/sh
+export LANGUAGE=ko
+export LC_ALL=ko_KR.UTF-8
+exec /usr/bin/google-chrome-stable "$@"

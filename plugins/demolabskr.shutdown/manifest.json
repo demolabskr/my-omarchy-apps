@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "demolabskr.shutdown",
+  "name": "Shut Down",
+  "version": "1.0.0",
+  "author": "demolabskr",
+  "description": "Shut Down from the top bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Shut Down",
+    "description": "Shut Down from the top bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Cliamp tray playback control
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/cliamp-tray
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,3 @@
+#!/bin/sh
+export QTENGINE_CONFIG="$HOME/.config/qtengine/dolphin.json"
+exec /usr/bin/dolphin "$@"

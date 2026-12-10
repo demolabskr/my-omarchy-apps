@@ -1,0 +1,136 @@
+{
+  "bar": {
+    "layout": {
+      "center": [
+        {
+          "format": "M월 d일 dddd HH:mm",
+          "formatAlt": "yyyy년 M월 d일 dddd",
+          "id": "omarchy.clock",
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "alwaysShow": true,
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Seoul",
+              "zone": "Asia/Seoul"
+            },
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
+            }
+          ],
+          "id": "omarchy.elsewhen"
+        },
+        {
+          "id": "omarchy.weather"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "demolabskr.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "hidden": [],
+          "id": "demolabskr.tray",
+          "pinned": [
+            "chrome_status_icon_1",
+            "Claude_status_icon_1",
+            "cliamp-playback"
+          ]
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.tailscale"
+        },
+        {
+          "id": "omarchy.agents"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        },
+        {
+          "id": "demolabskr.suspend"
+        },
+        {
+          "id": "demolabskr.shutdown"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top",
+    "transparent": false
+  },
+  "dock": {
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite",
+      "cliamp",
+      "Game Vibes",
+      "local.studio-duo.App",
+      "org.kde.dolphin",
+      "helium",
+      "com.obsproject.Studio",
+      "mychat",
+      "org.xfce.mousepad",
+      "chatgpt",
+      "com.anthropic.Claude",
+      "YouTube"
+    ],
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [],
+  "version": 1
+}

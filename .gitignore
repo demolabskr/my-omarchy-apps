@@ -1,0 +1,7 @@
+**/build/
+**/target/
+**/__pycache__/
+*.bak
+*.bak.*
+.env
+.env.*

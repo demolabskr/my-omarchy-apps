@@ -1,0 +1,21 @@
+# Omarchy 설정 복원
+
+저장소 루트에서 작업하세요. 먼저 대상 파일을 백업하고 항목별로 적용합니다. 저장된 스크립트와 실행기는 `~/.local/bin`이 세션의 PATH에 있는 환경을 기준으로 합니다.
+
+## Hyprland와 Omarchy 셸
+
+1. [스크립트](scripts/) 중 필요한 파일을 `install -Dm755 config/scripts/<이름> ~/.local/bin/<이름>`으로 설치합니다.
+2. [Hyprland Lua 조각](hyprland/)을 같은 이름의 `~/.config/hypr/` 파일에 합칩니다. Dolphin 단축키는 `dolphin-compact`가 필요합니다. 다운로드 폴더는 기본값이 `~/Downloads`이며 세션 환경 변수 `OMARCHY_DOWNLOADS_DIR`로 바꿀 수 있습니다.
+3. 화면 녹화 메뉴의 키를 [메뉴 설정](omarchy/omarchy-menu.jsonc)에서 `~/.config/omarchy/extensions/omarchy-menu.jsonc`의 객체 안으로 병합합니다. 한국어 시계, 세계 시계, 상단 바 및 숨김 독은 [셸 설정](omarchy/shell.json)의 해당 키를 `~/.config/omarchy/shell.json`에 합칩니다. [플러그인](../plugins/README.md)을 먼저 설치하고, 독의 고정 앱 목록은 설치한 앱에 맞춥니다.
+4. `hyprctl reload` 후 `hyprctl configerrors`를 확인합니다. 바와 메뉴는 저장 후 반영됩니다.
+
+## 실행기와 로그인 후 앱 복원
+
+- [실행기](shortcuts/)에서 필요한 `.desktop` 파일을 `~/.local/share/applications/`에 복사합니다. Chrome 실행기는 한국어 로캘 `ko_KR.UTF-8`을 사용합니다. Dolphin 실행기는 [QtEngine 설정](qtengine/dolphin.json)을 `~/.config/qtengine/dolphin.json`에 둡니다. Plasma Dolphin 사용자 서비스를 쓰는 경우 [서비스 설정](systemd/plasma-dolphin.service.d/)을 `~/.config/systemd/user/plasma-dolphin.service.d/`에 복사합니다.
+- Cliamp는 `cliamp`, `tmux`, `python-dbus`, `python-gobject`가 필요합니다. 스크립트 두 개를 설치하고 [서비스 파일](systemd/cliamp-tray.service)을 `~/.config/systemd/user/`에 복사한 뒤 `systemctl --user daemon-reload`를 실행합니다. `cliamp-dock --background`로 트레이 기동을 확인합니다.
+- `omarchy-restore-open-apps`는 `python-gobject`와 Hyprland 세션이 필요합니다. `~/.local/bin/omarchy-restore-open-apps --show`로 감지되는 앱을 확인할 수 있습니다. 로그인 시 복원하려면 `autostart.lua`의 해당 줄을 적용합니다. 앱 목록은 로컬 상태 디렉터리에 기록됩니다.
+- OWE 테마 연동은 OWE 데몬과 `socat`을 사용할 때 `omarchy hook install theme-set config/scripts/10-owe-sync`로 설치합니다.
+
+## 터미널과 화면
+
+[터미널 설정](terminal/README.md)의 글꼴 값만 사용 중인 터미널에 병합하세요. 모니터 해상도, 배율, 위치는 새 기기의 Omarchy 모니터 패널에서 선택합니다.

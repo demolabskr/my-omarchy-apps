@@ -1,0 +1,116 @@
+#!/usr/bin/python
+import subprocess
+from pathlib import Path
+
+import dbus
+import dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
+
+ITEM = "org.kde.StatusNotifierItem"
+WATCHER = "org.kde.StatusNotifierWatcher"
+PATH = "/StatusNotifierItem"
+MENU = "com.canonical.dbusmenu"
+MENU_PATH = "/MenuBar"
+MENU_ITEMS = {1: "창 열기", 2: "종료"}
+PROPERTIES = "org.freedesktop.DBus.Properties"
+
+
+class CliampTray(dbus.service.Object):
+    @dbus.service.method(ITEM, in_signature="ii", out_signature="")
+    def Activate(self, x, y):
+        subprocess.run(["/usr/bin/cliamp", "toggle"], timeout=3, check=True)
+
+    @dbus.service.method(PROPERTIES, in_signature="s", out_signature="a{sv}")
+    def GetAll(self, interface):
+        if interface != ITEM:
+            return {}
+        return {
+            "Category": "ApplicationStatus",
+            "Id": "cliamp-playback",
+            "Title": "Cliamp · 재생 / 일시정지",
+            "Status": "Active",
+            "IconName": "cliamp",
+            "Menu": dbus.ObjectPath(MENU_PATH),
+            "ItemIsMenu": dbus.Boolean(False),
+        }
+
+    @dbus.service.method(PROPERTIES, in_signature="ss", out_signature="v")
+    def Get(self, interface, name):
+        properties = self.GetAll(interface)
+        if name not in properties:
+            raise dbus.exceptions.DBusException(
+                name, name="org.freedesktop.DBus.Error.UnknownProperty"
+            )
+        return properties[name]
+
+
+class CliampMenu(dbus.service.Object):
+    def __init__(self, bus, loop):
+        super().__init__(bus, MENU_PATH)
+        self.loop = loop
+
+    @staticmethod
+    def item_properties(item_id, names):
+        properties = {"label": MENU_ITEMS[item_id]} if item_id in MENU_ITEMS else {}
+        return {name: value for name, value in properties.items() if not names or name in names}
+
+    @dbus.service.method(MENU, in_signature="iias", out_signature="u(ia{sv}av)")
+    def GetLayout(self, parent_id, depth, names):
+        children = []
+        if parent_id == 0 and depth != 0:
+            children = [
+                dbus.Struct(
+                    (item_id, dbus.Dictionary(self.item_properties(item_id, names), signature="sv"),
+                     dbus.Array([], signature="v")),
+                    signature="ia{sv}av", variant_level=1,
+                )
+                for item_id in MENU_ITEMS
+            ]
+        return 1, (parent_id, self.item_properties(parent_id, names), children)
+
+    @dbus.service.method(MENU, in_signature="aias", out_signature="a(ia{sv})")
+    def GetGroupProperties(self, ids, names):
+        return [(item_id, self.item_properties(item_id, names)) for item_id in ids]
+
+    @dbus.service.method(MENU, in_signature="i", out_signature="b")
+    def AboutToShow(self, item_id):
+        return False
+
+    @dbus.service.method(MENU, in_signature="isvu", out_signature="")
+    def Event(self, item_id, event, data, timestamp):
+        if event != "clicked":
+            return
+        if item_id == 1:
+            subprocess.Popen([str(Path.home() / ".local/bin/cliamp-dock")])
+        elif item_id == 2:
+            subprocess.run(
+                [str(Path.home() / ".local/bin/cliamp-dock"), "--quit"],
+                timeout=5, check=True,
+            )
+            GLib.idle_add(self.loop.quit)
+
+
+def main():
+    DBusGMainLoop(set_as_default=True)
+    bus = dbus.SessionBus()
+    loop = GLib.MainLoop()
+    CliampTray(bus, PATH)
+    CliampMenu(bus, loop)
+
+    def register(owner):
+        if owner:
+            watcher = bus.get_object(owner, "/StatusNotifierWatcher", introspect=False)
+            watcher.RegisterStatusNotifierItem(
+                PATH, dbus_interface=WATCHER, timeout=3
+            )
+
+    watch = bus.watch_name_owner(WATCHER, register)
+    try:
+        loop.run()
+    finally:
+        watch.cancel()
+
+
+if __name__ == "__main__":
+    main()

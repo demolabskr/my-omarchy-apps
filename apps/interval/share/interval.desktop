@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Interval
+Comment=Break reminders and activity history
+Comment[ko]=휴식 알림과 사용 이력
+Exec=interval
+Icon=interval
+Terminal=false
+Categories=Utility;
+StartupWMClass=interval

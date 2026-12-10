@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OMMV
+Comment=Markdown viewer and editor
+Exec=ommv %F
+Icon=text-markdown
+Terminal=false
+Categories=Office;Viewer;
+MimeType=text/markdown;
+StartupWMClass=com.github.demolabskr.ommv

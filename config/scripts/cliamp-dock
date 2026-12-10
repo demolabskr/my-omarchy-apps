@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mux=(/usr/bin/tmux -L omarchy-cliamp -f /dev/null)
+session=cliamp
+
+if [[ ${1:-} == --quit ]]; then
+  panes=$("${mux[@]}" list-panes -t "=$session" -F '#{pane_pid} #{pane_current_command}' 2>/dev/null) || exit 0
+  read -r pid command <<< "$panes"
+  [[ $command == cliamp && $pid =~ ^[0-9]+$ ]] || exit 1
+  kill -TERM "$pid"
+  exit 0
+fi
+
+if ! "${mux[@]}" has-session -t "=$session" 2>/dev/null; then
+  "${mux[@]}" new-session -d -s "$session" /usr/bin/cliamp ||
+    "${mux[@]}" has-session -t "=$session"
+fi
+
+systemctl --user start --no-block cliamp-tray.service
+
+if [[ ${1:-} == --background ]]; then
+  exit 0
+fi
+
+exec omarchy-launch-or-focus '^org\.omarchy\.cliamp$' -- \
+  omarchy-launch-tui --app-id=org.omarchy.cliamp --title=Cliamp \
+  "${mux[@]}" attach-session -t "=$session"

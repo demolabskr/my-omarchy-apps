@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=YouTube Studio Duo
+Comment=Manage two YouTube Studio channels side by side
+Comment[ko]=유튜브 스튜디오 채널을 좌우로 열어 관리
+Exec=studio-duo
+Icon=applications-multimedia
+Categories=AudioVideo;Video;
+Terminal=false
+StartupWMClass=local.studio-duo.App

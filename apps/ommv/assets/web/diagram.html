@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="katex.min.css">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { font-family: "Segoe UI", "Malgun Gothic", sans-serif; }
+  #out { display: flex; justify-content: center; padding: 8px 0; }
+  #out > svg { max-width: 100%; height: auto; }
+  .err { color: #cf222e; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; padding: 8px; }
+  .katex-display { margin: 0; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+  // ?k=mermaid|math &d=1(다크) &fg=RRGGBB, #base64(UTF-8 원문)
+  var q = new URLSearchParams(location.search);
+  var kind = q.get('k'), dark = q.get('d') === '1', fg = '#' + (q.get('fg') || '1f2328');
+  var out = document.getElementById('out');
+  document.body.style.color = fg;
+  document.body.style.background = q.get('bg') ? '#' + q.get('bg') : 'transparent';
+  function decode(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function report() {
+    var h = Math.ceil(Math.max(out.getBoundingClientRect().height, out.scrollHeight));
+    if (window.nsh) window.nsh.postMessage(JSON.stringify({ h: h }));
+  }
+  function fail(e) {
+    out.innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'err';
+    d.textContent = (kind === 'mermaid' ? 'Mermaid 오류: ' : '수식 오류: ') + String((e && e.message) || e).split('\n')[0];
+    out.appendChild(d);
+    report();
+  }
+  function load(src) {
+    return new Promise(function (ok, bad) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = function () { bad(new Error(src + ' 로드 실패')); };
+      document.head.appendChild(s);
+    });
+  }
+  try {
+    var src = decode(location.hash.slice(1));
+    if (kind === 'math') {
+      load('katex.min.js').then(function () {
+        katex.render(src, out, { displayMode: true, throwOnError: false });
+        report();
+      }).catch(fail);
+    } else {
+      load('mermaid.min.js').then(function () {
+        mermaid.initialize({
+          startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default',
+          suppressErrorRendering: true, fontFamily: '"Segoe UI","Malgun Gothic",sans-serif'
+        });
+        return mermaid.render('mmd', src);
+      }).then(function (r) { out.innerHTML = r.svg; report(); setTimeout(report, 300); }).catch(fail);
+    }
+  } catch (e) { fail(e); }
+  new ResizeObserver(report).observe(out);
+</script>
+</body>
+</html>

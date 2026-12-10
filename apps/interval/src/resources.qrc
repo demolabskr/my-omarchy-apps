@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="IntervalWindow.qml">IntervalWindow.qml</file>
+        <file alias="Break.qml">Break.qml</file>
+        <file alias="Dashboard.qml">Dashboard.qml</file>
+        <file alias="i18n/ko.json">i18n/ko.json</file>
+        <file alias="interval.svg">../share/interval.svg</file>
+        <file alias="Aggro-M.ttf">../assets/SB_Aggro_M.ttf</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+    </qresource>
+</RCC>
