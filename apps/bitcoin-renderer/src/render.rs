@@ -26,6 +26,8 @@ struct Input {
     size: u64,
 }
 
+const INSIGHT_ENGINE: &str = include_str!("../engine/render-insight.mjs");
+
 const ENGINE: &[(&str, &str)] = &[
     ("render-deck.mjs", include_str!("../engine/render-deck.mjs")),
     (
@@ -163,6 +165,17 @@ fn render(
     }
     let prefix = format!("decks/{}/", job.deck_id);
     let manifest: Manifest = api.get(&format!("jobs/{}/manifest", job.id))?;
+    let insight = job.deck_id.starts_with("threejs-")
+        && manifest
+            .files
+            .iter()
+            .any(|file| file.path == format!("{prefix}threejs-job.json"));
+    let script = if insight {
+        fs::write(tools.join("render-insight.mjs"), INSIGHT_ENGINE)?;
+        "tools/render-insight.mjs"
+    } else {
+        "tools/render-deck.mjs"
+    };
     let inputs = manifest
         .files
         .iter()
@@ -213,7 +226,7 @@ fn render(
     command
         .current_dir(&root)
         .args([
-            "tools/render-deck.mjs",
+            script,
             &job.deck_id,
             "--dev-server",
             config.server.as_str().trim_end_matches('/'),
