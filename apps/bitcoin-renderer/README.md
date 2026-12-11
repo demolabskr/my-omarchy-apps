@@ -1,0 +1,40 @@
+# 비트코인 렌더러
+
+맥의 덱 대시보드에서 대기열에 넣은 작업을 Omarchy에서 받아 MP4로 만듭니다. Rust가 대기열 연결, 파일 동기화, 렌더 과정, 진행률, 취소, 버전별 저장과 백업을 처리합니다. 기존 덱의 슬라이드 전환, 내레이션, 자막과 엔딩 카드는 동봉한 렌더 엔진을 통해 Chromium과 FFmpeg로 합성합니다.
+
+## 설치
+
+Omarchy에서 Rust 1.89 이상, 시스템 Node.js 22 이상, Chromium, FFmpeg와 curl이 필요합니다. 한글 덱에는 Noto Sans CJK와 같은 한글 글꼴을 설치합니다.
+
+```sh
+cargo test --locked
+cargo build --release --locked
+install -Dm755 target/release/bitcoin-renderer ~/.local/bin/bitcoin-renderer
+install -Dm644 share/bitcoin-renderer.desktop ~/.local/share/applications/bitcoin-renderer.desktop
+```
+
+`~/.config/bitcoin-renderer/renderer.json`에 맥 서버의 주소를 설정합니다. `XDG_CONFIG_HOME`을 쓰는 경우 그 아래에 같은 파일을 둡니다. 신뢰하는 맥에서 제공하는 덱만 연결하세요.
+
+```json
+{
+  "server": "http://mac.example.invalid:8787",
+  "requireGpu": false
+}
+```
+
+`saveRoot`에 절대 경로를 지정하면 기존 영상 보관 폴더를 계속 사용할 수 있습니다. 기본은 `~/.local/share/bitcoin-renderer/videos/`이며, `XDG_DATA_HOME`을 쓰는 경우 그 아래에 저장합니다. NVENC를 우선 사용하고 불가능하면 CPU로 합성합니다. GPU를 필수로 하려면 `requireGpu`를 `true`로 설정합니다. 여러 컴퓨터에서 동시에 연결할 때는 기기마다 서로 다른 `workerId`를 지정합니다.
+
+## 사용
+
+1. `bitcoin-renderer check`로 맥 연결과 Omarchy 대기열을 확인합니다.
+2. 앱 런처에서 **비트코인 렌더러**를 실행하거나 `bitcoin-renderer run`을 실행합니다. 열린 터미널에서 연결, 파일 다운로드, 렌더 로그와 저장 경로를 볼 수 있습니다.
+3. 맥 대시보드에서 **영상 제작**을 열어 대상에 **Omarchy**를 선택합니다. 덱의 개별 페이지 링크에서 시작했더라도 대기열 작업은 덱 전체를 대상으로 합니다. 빠르게 확인하려면 대시보드의 테스트 길이 옵션을 사용합니다.
+4. 완료한 MP4는 시리즈별 폴더에서 확인합니다. 같은 이름의 파일이 있으면 `-v2`, `-v3`가 붙습니다. `Ctrl+C` 또는 맥 작업 화면의 취소로 실행 중인 렌더를 중단할 수 있습니다.
+
+대기열에서 최대 한 건만 받고 종료하려면 `bitcoin-renderer once`를 사용합니다. 완성본을 맥으로 백업하려면 다음 명령을 실행합니다. 작업 ID가 있으면 마지막 인수에 넣어 해당 작업의 백업 기록과 연결할 수 있습니다.
+
+```sh
+bitcoin-renderer backup sample-deck "/path/to/video.mp4"
+```
+
+Windows판의 트레이와 영상 보관함 대신 Omarchy 앱 런처, 터미널 상태 화면, 백업 명령을 사용합니다. 실행 중간물은 `${XDG_STATE_HOME:-$HOME/.local/state}/bitcoin-renderer/jobs/`에서 확인할 수 있습니다.
