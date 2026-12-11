@@ -1650,9 +1650,8 @@ async function main() {
   mkdirSync(scratchRoot, { recursive: true });
   const stillsDir = path.join(scratchRoot, "stills");
   mkdirSync(stillsDir, { recursive: true });
-  // Keep the browser profile with the rest of the
-  // deck's render evidence so a failed or reused render is self-contained.
-  const edgeTmpRoot = path.join(scratchRoot, "edge-runtime");
+  // The launcher supplies a local runtime directory for Chromium IPC.
+  const edgeTmpRoot = process.env.BITCOIN_BROWSER_PROFILE_ROOT || path.join(scratchRoot, "edge-runtime");
   mkdirSync(edgeTmpRoot, { recursive: true });
 
   const logPath = path.join(scratchRoot, `render-${args.deckName}.log`);

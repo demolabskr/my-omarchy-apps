@@ -40,4 +40,4 @@ install -Dm644 share/bitcoin-renderer.svg ~/.local/share/icons/hicolor/scalable/
 bitcoin-renderer backup sample-deck "/path/to/video.mp4"
 ```
 
-Windows판의 트레이와 영상 보관함 대신 Omarchy 앱 런처, 터미널 상태 화면, 백업 명령을 사용합니다. 실행 중간물은 `${XDG_STATE_HOME:-$HOME/.local/state}/bitcoin-renderer/jobs/`에서 확인할 수 있습니다.
+Windows판의 트레이와 영상 보관함 대신 Omarchy 앱 런처, 터미널 상태 화면, 백업 명령을 사용합니다. 다운로드한 덱, 내레이션, 캡처, 합성 중간물과 로그는 영상 저장 폴더의 `_렌더링-임시파일/<작업 ID>/`에 남습니다. 렌더러를 종료한 뒤 `_렌더링-임시파일` 폴더를 통째로 삭제할 수 있습니다. 다음 실행 때 폴더가 다시 만들어지며, 최종 MP4는 시리즈 폴더에 있습니다. Chromium의 실행용 프로필과 소켓은 리눅스 런타임 폴더에 만들고 렌더가 종료되면 정리합니다.

@@ -170,7 +170,11 @@ fn worker(api: &Api, config: &Config, once: bool) -> AnyResult<()> {
                 .join("비트코인"),
         },
     };
-    fs::create_dir_all(&output)?;
+    let work_root = output.join(render::WORK_FOLDER);
+    fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&work_root)?;
     if !Path::new("/usr/bin/node").is_file() {
         return Err("시스템 Node.js를 찾을 수 없습니다: /usr/bin/node".into());
     }
@@ -191,7 +195,7 @@ fn worker(api: &Api, config: &Config, once: bool) -> AnyResult<()> {
                     connected = true;
                 }
                 if let Some(job) = reply.job {
-                    let status = render::process(api, config, &job, &state, &output);
+                    let status = render::process(api, config, &job, &work_root, &output);
                     if let Err(err) = status {
                         eprintln!("작업 실패: {err}");
                         if once {

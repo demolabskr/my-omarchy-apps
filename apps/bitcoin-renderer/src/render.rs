@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::{
     fs::{self, File},
     io::{self, BufRead, BufReader},
-    os::unix::process::CommandExt,
+    os::unix::{fs::DirBuilderExt, process::CommandExt},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
@@ -26,6 +26,8 @@ struct Input {
     size: u64,
 }
 
+pub const WORK_FOLDER: &str = "_렌더링-임시파일";
+
 const INSIGHT_ENGINE: &str = include_str!("../engine/render-insight.mjs");
 
 const ENGINE: &[(&str, &str)] = &[
@@ -44,7 +46,7 @@ pub fn process(
     api: &Api,
     config: &Config,
     job: &Job,
-    state: &Path,
+    work_root: &Path,
     output: &Path,
 ) -> AnyResult<()> {
     if job.id.len() != 36 || !job.id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
@@ -56,7 +58,8 @@ pub fn process(
     let result = thread::scope(|scope| {
         let tx_job = tx.clone();
         let canceled = &canceled;
-        let task = scope.spawn(move || render(api, config, job, state, output, canceled, &tx_job));
+        let task =
+            scope.spawn(move || render(api, config, job, work_root, output, canceled, &tx_job));
         drop(tx);
         let mut last_poll = Instant::now() - Duration::from_secs(5);
         let mut lines = Vec::new();
@@ -144,7 +147,7 @@ fn render(
     api: &Api,
     config: &Config,
     job: &Job,
-    state: &Path,
+    work_root: &Path,
     output: &Path,
     canceled: &AtomicBool,
     tx: &mpsc::SyncSender<String>,
@@ -153,7 +156,7 @@ fn render(
     if deck.components().count() != 1 {
         return Err("덱 ID 형식이 올바르지 않습니다".into());
     }
-    let root = state.join("jobs").join(&job.id);
+    let root = work_root.join(&job.id);
     fs::create_dir_all(&root)?;
     let Some(root) = root.canonicalize().ok() else {
         return Err("작업 디렉터리를 열 수 없습니다".into());
@@ -222,6 +225,12 @@ fn render(
             fs::remove_file(file)?;
         }
     }
+    // Chromium needs Unix sockets and symlinks even when render files are on NTFS.
+    let browser_runtime = std::env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir)
+        .join(format!("bcr-{}", std::process::id()));
+    fs::DirBuilder::new().mode(0o700).create(&browser_runtime)?;
     let mut command = Command::new("/usr/bin/node");
     command
         .current_dir(&root)
@@ -235,6 +244,8 @@ fn render(
         .arg(root.join("scratch"))
         .arg("--out")
         .arg(&lecture)
+        .env("TMPDIR", &browser_runtime)
+        .env("BITCOIN_BROWSER_PROFILE_ROOT", &browser_runtime)
         .env(
             "RENDER_REQUIRE_GPU",
             if config.require_gpu { "1" } else { "0" },
@@ -246,7 +257,11 @@ fn render(
     if let Some(seconds) = test_seconds {
         command.args(["--test-seconds", &seconds.to_string()]);
     }
-    run(command, canceled, tx)?;
+    let result = run(command, canceled, tx);
+    if let Err(err) = fs::remove_dir_all(&browser_runtime) {
+        eprintln!("Chromium 임시 프로필 정리 실패: {err}");
+    }
+    result?;
     let video = if let Some(footage) = &job.footage {
         let input = root.join(checked_path(footage)?);
         let mut command = Command::new("/usr/bin/node");
@@ -278,6 +293,11 @@ fn render(
                 .unwrap(),
             "_미분류",
         )
+    };
+    let folder = if folder == WORK_FOLDER {
+        format!("{folder} (시리즈)")
+    } else {
+        folder
     };
     let folder = output.join(folder);
     fs::create_dir_all(&folder)?;
