@@ -30,7 +30,33 @@ struct Config {
     #[serde(default = "worker_id")]
     worker_id: String,
     #[serde(default)]
+    target: Target,
+    #[serde(default)]
     require_gpu: bool,
+}
+
+#[derive(Default, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Target {
+    #[default]
+    Omarchy,
+    Windows,
+}
+
+impl Target {
+    fn platform(&self) -> &'static str {
+        match self {
+            Self::Omarchy => "linux",
+            Self::Windows => "windows", // The Mac API uses this legacy queue key.
+        }
+    }
+
+    fn label(&self) -> &'static str {
+        match self {
+            Self::Omarchy => "Omarchy",
+            Self::Windows => "업무용 오마키",
+        }
+    }
 }
 
 fn worker_id() -> String {
@@ -108,7 +134,7 @@ fn poll(api: &Api, config: &Config, busy: Option<&str>, free: bool) -> AnyResult
         "worker/poll",
         json!({
             "worker": { "id": config.worker_id, "name": "비트코인 렌더러",
-                "version": env!("CARGO_PKG_VERSION"), "platform": "linux", "target": "omarchy" },
+                "version": env!("CARGO_PKG_VERSION"), "platform": config.target.platform() },
             "busy": busy, "busyJobs": busy.into_iter().collect::<Vec<_>>(),
             "freeSlots": usize::from(free), "updating": !free,
         }),
@@ -161,7 +187,7 @@ fn worker(api: &Api, config: &Config, once: bool) -> AnyResult<()> {
         match poll(api, config, None, true) {
             Ok(reply) => {
                 if !connected {
-                    println!("맥 서버 연결됨 · Omarchy 작업 대기 중");
+                    println!("맥 서버 연결됨 · {} 작업 대기 중", config.target.label());
                     connected = true;
                 }
                 if let Some(job) = reply.job {
@@ -208,11 +234,19 @@ fn run() -> AnyResult<()> {
         [] | ["run"] => worker(&api, &config, false),
         ["once"] => worker(&api, &config, true),
         ["check"] => {
-            let reply: Value = api.get("worker?platform=linux")?;
-            if reply["platform"] != "linux" {
-                return Err("맥 서버가 Omarchy 대기열을 제공하지 않습니다".into());
+            let platform = config.target.platform();
+            let reply: Value = api.get(&format!("worker?platform={platform}"))?;
+            if reply["platform"] != platform {
+                return Err(format!(
+                    "맥 서버가 {} 대기열을 제공하지 않습니다",
+                    config.target.label()
+                )
+                .into());
             }
-            println!("맥 서버 연결 확인 · Omarchy 대기열 사용 가능");
+            println!(
+                "맥 서버 연결 확인 · {} 대기열 사용 가능",
+                config.target.label()
+            );
             Ok(())
         }
         ["backup", deck, file] | ["backup", deck, file, _] => {
