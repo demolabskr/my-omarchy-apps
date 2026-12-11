@@ -23,7 +23,7 @@ install -Dm644 share/bitcoin-renderer.svg ~/.local/share/icons/hicolor/scalable/
 }
 ```
 
-`saveRoot`에 절대 경로를 지정하면 기존 영상 보관 폴더를 계속 사용할 수 있습니다. 기본은 `~/.local/share/bitcoin-renderer/videos/`이며, `XDG_DATA_HOME`을 쓰는 경우 그 아래에 저장합니다. NVENC를 우선 사용하고 불가능하면 CPU로 합성합니다. GPU를 필수로 하려면 `requireGpu`를 `true`로 설정합니다. 여러 컴퓨터에서 동시에 연결할 때는 기기마다 서로 다른 `workerId`를 지정합니다.
+`saveRoot`에 절대 경로를 지정하면 기존 영상 보관 폴더를 계속 사용할 수 있습니다. 기본 저장 경로는 시스템 비디오 폴더 아래의 `비트코인/시리즈/제목.mp4`입니다. 비디오 폴더를 확인할 수 없는 환경에서는 `~/Videos`를 사용합니다. NVENC를 우선 사용하고 불가능하면 CPU로 합성합니다. GPU를 필수로 하려면 `requireGpu`를 `true`로 설정합니다. 여러 컴퓨터에서 동시에 연결할 때는 기기마다 서로 다른 `workerId`를 지정합니다.
 
 ## 사용
 

@@ -8,6 +8,7 @@ use std::{
     env, fs,
     os::unix::fs::DirBuilderExt,
     path::{Path, PathBuf},
+    process::Command,
     sync::atomic::{AtomicBool, Ordering},
     thread,
     time::Duration,
@@ -43,6 +44,7 @@ struct Job {
     deck_id: String,
     series: Option<String>,
     series_title: Option<String>,
+    title: Option<String>,
     download_name: Option<String>,
     test_seconds: Option<f64>,
     captions: Option<bool>,
@@ -128,7 +130,19 @@ fn worker(api: &Api, config: &Config, once: bool) -> AnyResult<()> {
     let output = match &config.save_root {
         Some(path) if path.is_absolute() => path.clone(),
         Some(_) => return Err("saveRoot는 절대 경로여야 합니다".into()),
-        None => xdg_dir("XDG_DATA_HOME", ".local/share")?.join("videos"),
+        None => match Command::new("xdg-user-dir").arg("VIDEOS").output() {
+            Ok(output) if output.status.success() => {
+                let videos =
+                    PathBuf::from(String::from_utf8(output.stdout)?.trim_end_matches('\n'));
+                if !videos.is_absolute() {
+                    return Err("비디오 폴더의 절대 경로를 확인할 수 없습니다".into());
+                }
+                videos.join("비트코인")
+            }
+            _ => PathBuf::from(env::var_os("HOME").ok_or("HOME이 설정되어 있지 않습니다")?)
+                .join("Videos")
+                .join("비트코인"),
+        },
     };
     fs::create_dir_all(&output)?;
     if !Path::new("/usr/bin/node").is_file() {

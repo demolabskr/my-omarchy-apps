@@ -269,7 +269,11 @@ fn render(
     let folder = output.join(folder);
     fs::create_dir_all(&folder)?;
     let name = safe_name(
-        job.download_name.as_deref().unwrap_or(&job.deck_id),
+        job.title
+            .as_deref()
+            .filter(|title| !title.trim().is_empty())
+            .or(job.download_name.as_deref())
+            .unwrap_or(&job.deck_id),
         &job.deck_id,
     );
     let stem = if name.to_ascii_lowercase().ends_with(".mp4") {
