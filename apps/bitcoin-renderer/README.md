@@ -11,6 +11,7 @@ cargo test --locked
 cargo build --release --locked
 install -Dm755 target/release/bitcoin-renderer ~/.local/bin/bitcoin-renderer
 install -Dm644 share/bitcoin-renderer.desktop ~/.local/share/applications/bitcoin-renderer.desktop
+install -Dm644 share/bitcoin-renderer.svg ~/.local/share/icons/hicolor/scalable/apps/bitcoin-renderer.svg
 ```
 
 `~/.config/bitcoin-renderer/renderer.json`에 맥 서버의 주소를 설정합니다. `XDG_CONFIG_HOME`을 쓰는 경우 그 아래에 같은 파일을 둡니다. 신뢰하는 맥에서 제공하는 덱만 연결하세요.

@@ -5,6 +5,6 @@ Name[ko]=비트코인 렌더러
 Comment=Render Mac deck jobs on Omarchy
 Comment[ko]=맥에서 보낸 덱을 Omarchy에서 영상으로 렌더링
 Exec=bitcoin-renderer run
-Icon=video-x-generic
+Icon=bitcoin-renderer
 Terminal=true
 Categories=AudioVideo;Video;
