@@ -30,13 +30,12 @@ pub fn launch_slack(mut args: impl Iterator<Item = OsString>) -> Result<()> {
     };
     let mut profile = OsString::from("--user-data-dir=");
     profile.push(state.join("slack-profile"));
-    // The nested compositor has no Fcitx Wayland frontend. Use its GTK
-    // module to reach the desktop input method through the session bus.
     Err(Command::new(browser)
-        .env("GTK_IM_MODULE", "fcitx")
+        .env_remove("GTK_IM_MODULE")
         .args([
             "--ozone-platform=wayland",
-            "--gtk-version=4",
+            "--enable-wayland-ime",
+            "--wayland-text-input-version=3",
             "--class=mychat-slack",
             "--no-first-run",
             "--no-default-browser-check",

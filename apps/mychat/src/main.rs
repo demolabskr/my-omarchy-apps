@@ -246,6 +246,21 @@ fn run(settings: bool) -> Result<()> {
     session.compositor = Some(compositor.spawn()?);
 
     let (ipc, display) = wait_for_sway(&mut session)?;
+    // The desktop input method must register this nested Wayland socket
+    // before clients can use its text-input protocol.
+    let _ = Command::new("busctl")
+        .args([
+            "--user",
+            "--timeout=2s",
+            "call",
+            "org.fcitx.Fcitx5",
+            "/controller",
+            "org.fcitx.Fcitx.Controller1",
+            "OpenWaylandConnection",
+            "s",
+        ])
+        .arg(&display)
+        .output();
     let mut events = UnixStream::connect(&ipc)?;
     send(&mut events, IPC_SUBSCRIBE, r#"["window","shutdown"]"#)?;
     let (_, subscribed) = receive(&mut events)?;

@@ -9,7 +9,7 @@ Slack은 마이채팅 전용 브라우저 프로필에서 열립니다. 텔레�
 ## 빌드 및 설치
 
 Omarchy Wayland 세션, glibc, Sway/wlroots, GTK 4, Rust, Telegram Desktop, Chromium 계열 브라우저가 필요합니다.
-한글 입력은 호스트의 Fcitx5와 GTK 4 모듈(Arch의 `fcitx5-gtk`)을 사용합니다.
+한글 입력은 호스트의 Fcitx5에 중첩 Wayland 세션을 연결해 사용합니다.
 
 ```sh
 cargo build --release --locked
