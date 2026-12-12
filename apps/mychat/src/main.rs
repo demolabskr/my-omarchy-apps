@@ -1,3 +1,4 @@
+mod clipboard;
 mod workspace;
 
 use serde_json::Value;
@@ -28,10 +29,15 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 struct Session {
     directory: PathBuf,
     compositor: Option<Child>,
+    clipboard: Vec<Child>,
 }
 
 impl Drop for Session {
     fn drop(&mut self) {
+        for watcher in &mut self.clipboard {
+            let _ = watcher.kill();
+            let _ = watcher.wait();
+        }
         if let Some(compositor) = &mut self.compositor {
             if let Ok((ipc, _)) = sockets(&self.directory) {
                 let _ = request(&ipc, IPC_COMMAND, "exit");
@@ -58,6 +64,7 @@ fn main() {
     let mut args = env::args_os().skip(1);
     let result = match args.next().as_deref() {
         Some(arg) if arg == "--slack" => workspace::launch_slack(args),
+        Some(arg) if arg == "--file-clipboard" => clipboard::forward(args),
         Some(arg) if arg == "--settings" => run(true),
         Some(arg) if arg == "--help" => {
             println!(
@@ -199,6 +206,7 @@ fn run(settings: bool) -> Result<()> {
     let mut session = Session {
         directory,
         compositor: None,
+        clipboard: Vec::new(),
     };
     let resize_path = session.directory.join("resize");
     let resize_queue = UnixDatagram::bind(&resize_path)?;
@@ -246,6 +254,7 @@ fn run(settings: bool) -> Result<()> {
     session.compositor = Some(compositor.spawn()?);
 
     let (ipc, display) = wait_for_sway(&mut session)?;
+    session.clipboard = clipboard::watch(&executable, &display);
     // The desktop input method must register this nested Wayland socket
     // before clients can use its text-input protocol.
     let _ = Command::new("busctl")

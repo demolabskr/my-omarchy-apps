@@ -6,6 +6,8 @@ Omarchy에서 Slack과 Telegram Desktop을 하나의 Wayland 창에 엽니다. �
 
 Slack은 마이채팅 전용 브라우저 프로필에서 열립니다. 텔레그램은 설치된 앱과 기존 계정 데이터를 사용합니다. 텔레그램이 이미 다른 창으로 열려 있으면 트레이 메뉴에서 완전히 종료한 뒤 마이채팅을 여세요.
 
+파일 관리자에서 복사한 파일은 Slack과 텔레그램 입력칸에 붙여넣을 수 있습니다. 이 기능에는 `wl-clipboard`가 필요합니다. 바탕화면의 파일 관리자에서 마이채팅 창으로 드래그할 때는 각 앱의 파일 첨부 버튼을 사용하세요.
+
 ## 빌드 및 설치
 
 Omarchy Wayland 세션, glibc, Sway/wlroots, GTK 4, Rust, Telegram Desktop, Chromium 계열 브라우저가 필요합니다.
