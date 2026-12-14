@@ -29,3 +29,9 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## XnView MP
 
 `omarchy pkg aur add xnviewmp`로 설치한 다음 `omarchy dock pin XnView`를 실행합니다. `omarchy dock pinned | grep -Fx XnView`로 고정을 확인하고, 독의 XnView 아이콘으로 앱을 엽니다.
+
+## Zoom Workplace
+
+`omarchy pkg aur add zoom`으로 설치합니다. AUR 패키지는 Zoom의 공식 Arch Linux 배포본을 사용하며 기존 PipeWire 구성에서 설치할 수 있습니다. `pacman -Q zoom`으로 설치를 확인하고 앱 실행기에서 Zoom Workplace를 엽니다.
+
+앱 실행기에 기존 Zoom 웹 실행기가 우선 표시되면 `~/.local/share/applications/Zoom.desktop`의 `Exec`가 `omarchy-webapp-handler-zoom`인지 확인합니다. 해당 파일을 실행기 폴더 밖에 백업하고 `update-desktop-database ~/.local/share/applications`를 실행하면 패키지에 포함된 Zoom Workplace 실행기가 표시됩니다.
