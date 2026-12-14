@@ -75,6 +75,10 @@ struct Job {
     test_seconds: Option<f64>,
     captions: Option<bool>,
     footage: Option<String>,
+    /// "job": run the job's own tools/render-deck.mjs (e.g. bible-story relays).
+    render_tool: Option<String>,
+    /// Server that serves the job's decks to its render tool.
+    app_server: Option<String>,
 }
 
 #[derive(Deserialize)]

@@ -27,6 +27,8 @@ install -Dm644 share/bitcoin-renderer.svg ~/.local/share/icons/hicolor/scalable/
 
 맥 대시보드에서 **업무용 오마키**가 기존 Windows 대기열에 연결돼 있는 경우, 로컬 JSON에 `"target": "windows"`를 추가합니다. 이 값은 맥 서버의 대기열을 선택하며 앱은 Linux에서 실행됩니다. 기본값은 `"omarchy"`입니다. 같은 맥의 인사이트 영상 도구에서 **업무용 오마키로 보내기**를 누르면 이 대기열을 통해 전달됩니다. 렌더러가 MP4를 로컬에 저장하고 인사이트 영상의 내보내기 화면에도 업로드합니다.
 
+다른 앱이 이 대기열로 보낸 일감 중 `renderTool`이 `"job"`인 일감(예: 바이블 스토리)은 동봉 엔진을 쓰지 않습니다. 일감 manifest의 파일을 모두 받은 뒤, 받은 `tools/render-deck.mjs`를 일감의 `appServer` 주소로 실행합니다. 렌더 중간물은 작업 폴더의 `decks/<덱 ID>/assets/render/`에 남습니다. 완성본은 `시리즈 제목/<downloadName>.mp4`로 저장하고, 렌더 도구가 만든 커버 이미지는 같은 이름의 `.png`로 옆에 둡니다.
+
 ## 사용
 
 1. `bitcoin-renderer check`로 맥 연결과 Omarchy 대기열을 확인합니다.

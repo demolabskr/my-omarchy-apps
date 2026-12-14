@@ -68,17 +68,23 @@ pub fn process(
         while !task.is_finished() {
             if let Ok(line) = rx.recv_timeout(Duration::from_millis(200)) {
                 println!("{line}");
-                if let Some((stage, label)) = line
+                // The built-in engine has four stages; a job's own render tool has three.
+                if let Some((value, label)) = line
                     .split_once("━━ [")
-                    .and_then(|(_, rest)| rest.split_once("/4]"))
+                    .and_then(|(_, rest)| rest.split_once(']'))
+                    .and_then(|(stage, label)| {
+                        let value = match stage {
+                            "1/4" | "1/3" => 10,
+                            "2/4" => 35,
+                            "3/4" => 65,
+                            "2/3" => 45,
+                            "4/4" | "3/3" => 90,
+                            _ => return None,
+                        };
+                        Some((value, label))
+                    })
                 {
-                    progress = match stage {
-                        "1" => 10,
-                        "2" => 35,
-                        "3" => 65,
-                        "4" => 90,
-                        _ => progress,
-                    };
+                    progress = value;
                     detail = label
                         .trim_matches(|c: char| c.is_whitespace() || c == '━')
                         .into();
@@ -161,14 +167,34 @@ fn render(
     let Some(root) = root.canonicalize().ok() else {
         return Err("작업 디렉터리를 열 수 없습니다".into());
     };
+    // A "job" render tool comes with the job: every manifest file is needed
+    // (tools/, themes/, web/, decks/), and its own tools/render-deck.mjs runs
+    // against the app server that serves the deck.
+    let job_tool = job.render_tool.as_deref() == Some("job");
+    let dev_server = if job_tool {
+        if job.footage.is_some() {
+            return Err("일감 렌더 도구에는 별도 영상(footage) 합성을 지원하지 않습니다".into());
+        }
+        app_server(job)?
+    } else {
+        config.server.as_str().trim_end_matches('/').to_owned()
+    };
     let tools = root.join("tools");
-    fs::create_dir_all(&tools)?;
-    for (name, source) in ENGINE {
-        fs::write(tools.join(name), source)?;
+    if job_tool {
+        // Built-in engine files from an earlier attempt must not pass the size check.
+        if tools.exists() {
+            fs::remove_dir_all(&tools)?;
+        }
+    } else {
+        fs::create_dir_all(&tools)?;
+        for (name, source) in ENGINE {
+            fs::write(tools.join(name), source)?;
+        }
     }
     let prefix = format!("decks/{}/", job.deck_id);
     let manifest: Manifest = api.get(&format!("jobs/{}/manifest", job.id))?;
-    let insight = job.deck_id.starts_with("threejs-")
+    let insight = !job_tool
+        && job.deck_id.starts_with("threejs-")
         && manifest
             .files
             .iter()
@@ -183,12 +209,16 @@ fn render(
         .files
         .iter()
         .filter(|file| {
-            file.path.starts_with(&prefix)
+            job_tool
+                || file.path.starts_with(&prefix)
                 || file.path.starts_with("web/")
                 || job.footage.as_deref() == Some(&file.path)
                 || file.path.ends_with("/outro.mp4")
         })
         .collect::<Vec<_>>();
+    if job_tool && !inputs.iter().any(|file| file.path == script) {
+        return Err(format!("일감 manifest에 {script}가 없습니다").into());
+    }
     tx.try_send(format!("파일 동기화 · {}개", inputs.len()))
         .ok();
     thread::scope(|scope| -> AnyResult<()> {
@@ -219,8 +249,10 @@ fn render(
     })?;
     ensure_running(canceled)?;
     let lecture = root.join("lecture.mp4");
+    // A job's render tool writes its cover beside --out with the same stem.
+    let cover = root.join("lecture.png");
     let final_video = root.join("final.mp4");
-    for file in [&lecture, &final_video] {
+    for file in [&lecture, &cover, &final_video] {
         if file.exists() {
             fs::remove_file(file)?;
         }
@@ -234,14 +266,13 @@ fn render(
     let mut command = Command::new("/usr/bin/node");
     command
         .current_dir(&root)
-        .args([
-            script,
-            &job.deck_id,
-            "--dev-server",
-            config.server.as_str().trim_end_matches('/'),
-        ])
+        .args([script, &job.deck_id, "--dev-server", &dev_server])
         .arg("--scratch")
-        .arg(root.join("scratch"))
+        .arg(if job_tool {
+            PathBuf::from(format!("{prefix}assets/render"))
+        } else {
+            root.join("scratch")
+        })
         .arg("--out")
         .arg(&lecture)
         .env("TMPDIR", &browser_runtime)
@@ -301,33 +332,95 @@ fn render(
     };
     let folder = output.join(folder);
     fs::create_dir_all(&folder)?;
-    let name = safe_name(
-        job.title
+    let name = if job_tool {
+        // Job apps name the file themselves; keep the whole downloadName.
+        job.download_name
             .as_deref()
-            .filter(|title| !title.trim().is_empty())
-            .or(job.download_name.as_deref())
-            .unwrap_or(&job.deck_id),
-        &job.deck_id,
-    );
-    let stem = if name.to_ascii_lowercase().ends_with(".mp4") {
-        &name[..name.len() - 4]
+            .filter(|name| !name.trim().is_empty())
+            .map(|name| strip_mp4(name).to_owned())
+            .map(|name| job_file_name(&name, &job.deck_id))
+            .unwrap_or_else(|| {
+                safe_name(job.title.as_deref().unwrap_or(&job.deck_id), &job.deck_id)
+            })
     } else {
-        &name
+        safe_name(
+            job.title
+                .as_deref()
+                .filter(|title| !title.trim().is_empty())
+                .or(job.download_name.as_deref())
+                .unwrap_or(&job.deck_id),
+            &job.deck_id,
+        )
     };
+    let stem = strip_mp4(&name);
     let label = if test_seconds.is_some() {
         format!("{stem} [테스트]")
     } else {
         stem.into()
     };
-    save(video, &folder, &label, &job.id)
+    let saved = save(video, &folder, &label, &job.id)?;
+    if job_tool && cover.is_file() {
+        let dest = saved.with_extension("png");
+        let temp = folder.join(format!(".{}.png.part", job.id));
+        if let Err(err) = fs::copy(&cover, &temp).and_then(|_| fs::rename(&temp, &dest)) {
+            let _ = fs::remove_file(&temp);
+            tx.try_send(format!("커버 이미지 저장 실패: {err}")).ok();
+        } else {
+            tx.try_send(format!("커버 저장: {}", dest.display())).ok();
+        }
+    }
+    Ok(saved)
+}
+
+fn strip_mp4(name: &str) -> &str {
+    if name.to_ascii_lowercase().ends_with(".mp4") {
+        &name[..name.len() - 4]
+    } else {
+        name
+    }
+}
+
+fn app_server(job: &Job) -> AnyResult<String> {
+    let url = job
+        .app_server
+        .as_deref()
+        .and_then(|value| url::Url::parse(value).ok())
+        .filter(|url| {
+            matches!(url.scheme(), "http" | "https")
+                && url.host().is_some()
+                && url.username().is_empty()
+                && url.password().is_none()
+                && url.query().is_none()
+                && url.fragment().is_none()
+        })
+        .ok_or("일감에 올바른 appServer 주소가 없습니다")?;
+    Ok(url.as_str().trim_end_matches('/').to_owned())
+}
+
+/// Like safe_name, but capped in bytes (filesystems limit names to 255 bytes)
+/// so long downloadNames keep their whole episode reference.
+fn job_file_name(value: &str, fallback: &str) -> String {
+    let name = safe_name_limit(value, fallback, usize::MAX);
+    let mut end = 0;
+    for (index, c) in name.char_indices() {
+        if index + c.len_utf8() > 200 {
+            break;
+        }
+        end = index + c.len_utf8();
+    }
+    safe_name_limit(&name[..end], fallback, usize::MAX)
 }
 
 fn safe_name(value: &str, fallback: &str) -> String {
+    safe_name_limit(value, fallback, 75)
+}
+
+fn safe_name_limit(value: &str, fallback: &str, limit: usize) -> String {
     let sanitized = value
         .replace(':', " - ")
         .chars()
         .filter(|c| !c.is_control() && !matches!(c, '/' | '\\' | '*' | '?' | '"' | '<' | '>' | '|'))
-        .take(75)
+        .take(limit)
         .collect::<String>();
     let name = sanitized.trim_matches(|c: char| c == '.' || c.is_whitespace());
     if name.is_empty() {
@@ -460,5 +553,52 @@ mod tests {
             safe_name("제목: 부제/테스트.mp4", "fallback"),
             "제목 -  부제테스트.mp4"
         );
+    }
+
+    #[test]
+    fn names_job_videos_from_the_whole_download_name() {
+        let download =
+            "04-02-Caín se enojó - Dios le preguntó y le habló del pecado  Génesis 4 - 5-7.mp4";
+        assert_eq!(
+            job_file_name(strip_mp4(download), "deck"),
+            "04-02-Caín se enojó - Dios le preguntó y le habló del pecado  Génesis 4 - 5-7"
+        );
+        assert_eq!(
+            safe_name("Historias de la Biblia: Génesis (español)", "_미분류"),
+            "Historias de la Biblia -  Génesis (español)"
+        );
+        let long = "가".repeat(120);
+        let name = job_file_name(&long, "deck");
+        assert!(name.len() <= 200 && name.chars().all(|c| c == '가'));
+        assert_eq!(job_file_name("a/b:c", "deck"), "ab - c");
+    }
+
+    #[test]
+    fn accepts_only_plain_app_server_urls() {
+        let job = |server: &str| Job {
+            id: String::new(),
+            deck_id: "deck".into(),
+            series: None,
+            series_title: None,
+            title: None,
+            download_name: None,
+            test_seconds: None,
+            captions: None,
+            footage: None,
+            render_tool: Some("job".into()),
+            app_server: Some(server.into()),
+        };
+        assert_eq!(
+            app_server(&job("http://mac.example.invalid:8789/")).unwrap(),
+            "http://mac.example.invalid:8789"
+        );
+        for bad in [
+            "file:///etc",
+            "http://user:pw@host:1",
+            "not a url",
+            "http://h/?q=1",
+        ] {
+            assert!(app_server(&job(bad)).is_err(), "{bad}");
+        }
     }
 }
