@@ -30,6 +30,8 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 `omarchy pkg aur add xnviewmp`로 설치한 다음 `omarchy dock pin XnView`를 실행합니다. `omarchy dock pinned | grep -Fx XnView`로 고정을 확인하고, 독의 XnView 아이콘으로 앱을 엽니다.
 
+기본 이미지 뷰어로 지정하려면 `xnviewmp`와 `gio`가 설치된 상태에서 `bash config/image-viewer/set-xnview-default.sh`를 실행합니다. `xdg-mime query default image/png`와 `xdg-mime query default image/webp`가 모두 `XnView.desktop`을 출력하는지 확인합니다.
+
 ## Zoom Workplace
 
 `omarchy pkg aur add zoom`으로 설치합니다. AUR 패키지는 Zoom의 공식 Arch Linux 배포본을 사용하며 기존 PipeWire 구성에서 설치할 수 있습니다. `pacman -Q zoom`으로 설치를 확인하고 앱 실행기에서 Zoom Workplace를 엽니다.
