@@ -41,3 +41,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## Dolphin 압축 메뉴
 
 `omarchy pkg add ark`로 KDE Ark를 설치하고 Dolphin을 다시 엽니다. 파일이나 폴더를 우클릭하면 압축 메뉴가, 압축 파일을 우클릭하면 압축 풀기 메뉴가 나타납니다. `pacman -Ql ark | grep fileitemaction`으로 Dolphin용 플러그인 설치를 확인할 수 있습니다.
+
+## OBS 마이크 필터
+
+오디오 믹서에서 녹음에 쓰는 마이크의 필터를 엽니다. 3밴드 이퀄라이저는 저음과 중음 0 dB, 고음 -1.5 dB로 설정합니다. 그 아래에 컴프레서를 두고 비율 2.5:1, 임계값 -18 dB, 어택 10 ms, 릴리스 100 ms, 출력 게인 0 dB로 설정합니다. 리미터를 사용 중이면 마지막에 둡니다. 짧게 녹음해 평소 말소리와 큰 말소리를 재생해 확인합니다.
