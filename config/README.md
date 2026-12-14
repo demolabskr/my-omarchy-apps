@@ -25,3 +25,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## 에이전트 기본 글쓰기
 
 [한국어 글쓰기 설정](agent-writing/README.md)을 적용하면 Omarchy 에이전트가 한국어 글을 작성하거나 다듬을 때 공용 스킬을 기본으로 사용합니다.
+
+## XnView MP
+
+`omarchy pkg aur add xnviewmp`로 설치한 다음 `omarchy dock pin XnView`를 실행합니다. `omarchy dock pinned | grep -Fx XnView`로 고정을 확인하고, 독의 XnView 아이콘으로 앱을 엽니다.
