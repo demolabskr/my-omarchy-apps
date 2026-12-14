@@ -1,5 +1,7 @@
 # Omarchy 설정 복원
 
+Desktop coding agent full-access defaults: [application and verification instructions](agent-permissions/README.md).
+
 저장소 루트에서 작업하세요. 먼저 대상 파일을 백업하고 항목별로 적용합니다. 저장된 스크립트와 실행기는 `~/.local/bin`이 세션의 PATH에 있는 환경을 기준으로 합니다.
 
 ## Hyprland와 Omarchy 셸
