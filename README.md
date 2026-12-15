@@ -10,7 +10,6 @@ cd my-omarchy-apps
 | 앱 | 기능 |
 | --- | --- |
 | [Interval](apps/interval/README.md) | 휴식 알림, 트레이 타이머, 사용 현황 |
-| [MyChat](apps/mychat/README.md) | 한 창에서 Slack과 Telegram 열기 |
 | [YouTube Studio Duo](apps/studio-duo/README.md) | YouTube Studio 채널을 좌우 패널로 관리 |
 | [OMMV](apps/ommv/README.md) | Markdown 뷰어 및 편집기, Mermaid와 KaTeX 지원 |
 | [비트코인 렌더러](apps/bitcoin-renderer/README.md) | 맥 덱 대기열에서 작업을 받아 Omarchy에서 MP4로 합성 |
