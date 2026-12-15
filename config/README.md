@@ -45,3 +45,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## OBS 마이크 필터
 
 오디오 믹서에서 녹음에 쓰는 마이크의 필터를 엽니다. 3밴드 이퀄라이저는 저음과 중음 0 dB, 고음 -1.5 dB로 설정합니다. 그 아래에 컴프레서를 두고 비율 2.5:1, 임계값 -18 dB, 어택 10 ms, 릴리스 100 ms, 출력 게인 0 dB로 설정합니다. 리미터를 사용 중이면 마지막에 둡니다. 짧게 녹음해 평소 말소리와 큰 말소리를 재생해 확인합니다.
+
+## 마이슬랙
+
+[마이슬랙 실행기 설정](my-slack/README.md)에서 한글 이름과 아이콘을 적용합니다.
