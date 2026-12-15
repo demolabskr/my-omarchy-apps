@@ -123,7 +123,8 @@
       "chatgpt",
       "com.anthropic.Claude",
       "YouTube",
-      "XnView"
+      "XnView",
+      "org.telegram.desktop.desktop"
     ],
     "visibility": "hidden"
   },

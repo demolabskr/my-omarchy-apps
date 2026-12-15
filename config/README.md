@@ -49,3 +49,5 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## 마이슬랙
 
 [마이슬랙 실행기 설정](my-slack/README.md)에서 한글 이름과 아이콘을 적용합니다.
+
+텔레그램은 `telegram-desktop` 패키지가 필요합니다. 독을 복원할 때 `dock.pinned`에 `org.telegram.desktop.desktop`을 넣고 `omarchy dock pinned`로 확인합니다. 실행기 파일의 이름은 `/usr/share/applications/org.telegram.desktop.desktop`입니다.
