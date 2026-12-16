@@ -1491,6 +1491,11 @@ fn zoom_parts(scale: f32) -> TextViewParts {
         .part(TextViewPart::Root, move |s| s.text_size(px(15.0 * scale)))
         .part(TextViewPart::ListItemContent, move |s| {
             s.line_height(px(28.5 * scale))
+        })
+        .part(TextViewPart::ListItem, move |s| {
+            // Keep first-line ink away from the row edge. The entire row moves
+            // together so the marker stays aligned with the first line.
+            s.pt(px(3.0 * scale))
         });
     for (part, size, line) in [
         (TextViewPart::Heading1, 27.0, 1.25),
