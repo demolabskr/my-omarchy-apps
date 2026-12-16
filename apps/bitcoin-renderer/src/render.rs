@@ -261,7 +261,12 @@ fn render(
     let browser_runtime = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir)
-        .join(format!("bcr-{}", std::process::id()));
+        .join(format!("bcr-{}-{}", std::process::id(), &job.id[..8]));
+    // A browser that outlived an earlier engine can leave this folder behind;
+    // it must not block every later job.
+    if browser_runtime.exists() {
+        fs::remove_dir_all(&browser_runtime)?;
+    }
     fs::DirBuilder::new().mode(0o700).create(&browser_runtime)?;
     let mut command = Command::new("/usr/bin/node");
     command
@@ -520,6 +525,11 @@ fn run(
                 return Err("렌더 작업을 중단했습니다".into());
             }
             if let Some(status) = child.try_wait()? {
+                // Browser helpers the engine left in its process group would keep
+                // writing into the work and runtime folders.
+                unsafe {
+                    libc::kill(-pid, libc::SIGKILL);
+                }
                 return if status.success() {
                     Ok(())
                 } else {

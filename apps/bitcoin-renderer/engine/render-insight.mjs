@@ -109,11 +109,25 @@ async function openCdp(wsUrl) {
   };
 }
 
+// Headless Chromium on Linux falls back to a software renderer that cannot create
+// the WebGL context three.js needs. With NVIDIA, Vulkan ANGLE uses the real GPU
+// (the same flags as render-deck.mjs). RENDER_CHROME_GPU=0 turns this off.
+function chromeGpuArgs() {
+  if (process.platform !== 'linux' || process.env.RENDER_CHROME_GPU === '0') return [];
+  try {
+    execFileSync('nvidia-smi', ['-L'], { stdio: 'ignore', timeout: 5000 });
+    return ['--use-angle=vulkan', '--enable-features=Vulkan'];
+  } catch {
+    return [];
+  }
+}
+
 async function launchBrowser(width, height, profile) {
   const child = spawn(
     findBrowser(),
     [
       '--headless=new',
+      ...chromeGpuArgs(),
       '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
       '--no-first-run',
