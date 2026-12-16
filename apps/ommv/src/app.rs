@@ -1416,6 +1416,7 @@ fn toc(m: Model) -> impl IntoElement {
                             text(h.title.clone())
                                 .number_of_lines(1u32)
                                 .text_size(px(13.0))
+                                .line_height(px(21.0))
                                 .text_color(move || {
                                     if m.active.get() == i {
                                         theme().foreground
@@ -1446,7 +1447,11 @@ fn toc(m: Model) -> impl IntoElement {
 
 /// 확대·축소에 맞춰 글자 크기를 조절하는 TextView 부분 스타일.
 fn zoom_parts(scale: f32) -> TextViewParts {
-    let mut parts = TextViewParts::new().part(TextViewPart::Root, move |s| s.text_size(px(15.0 * scale)));
+    let mut parts = TextViewParts::new()
+        .part(TextViewPart::Root, move |s| s.text_size(px(15.0 * scale)))
+        .part(TextViewPart::ListItemContent, move |s| {
+            s.line_height(px(28.5 * scale))
+        });
     for (part, size, line) in [
         (TextViewPart::Heading1, 27.0, 1.25),
         (TextViewPart::Heading2, 20.0, 1.35),

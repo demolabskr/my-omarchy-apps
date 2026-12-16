@@ -12,4 +12,6 @@ install -Dm644 packaging/com.github.demolabskr.ommv.desktop ~/.local/share/appli
 ~/.local/bin/ommv sample/sample.md
 ```
 
+한글 제목이 있는 문서에서 왼쪽 목차와 본문의 중첩 불릿을 열어 글자 위아래가 잘리지 않는지 확인합니다.
+
 앱 라이선스는 [MIT](LICENSE)입니다. 번들 [Mermaid](assets/web/LICENSE.mermaid)와 [KaTeX](assets/web/LICENSE.katex)의 고지도 함께 보관합니다.
