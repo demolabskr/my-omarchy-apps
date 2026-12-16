@@ -10,6 +10,9 @@ mod copybtn;
 mod copybtn;
 pub mod doc;
 pub mod prefs;
+#[cfg(target_os = "linux")]
+#[path = "linux/pdf.rs"]
+mod pdf;
 #[cfg(windows)]
 mod single;
 #[cfg(target_os = "linux")]

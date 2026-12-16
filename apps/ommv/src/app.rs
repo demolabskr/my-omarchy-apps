@@ -165,6 +165,8 @@ struct Model {
     find_count: Signal<usize>,
     editor_find: Signal<Option<EditorSearch>>,
     saving: Signal<bool>,
+    #[cfg(target_os = "linux")]
+    exporting_pdf: Signal<bool>,
     /// 열린 탭들 (비어 있으면 열린 문서가 없는 것). `cur` 번째 항목은 낡은 자리표시이고 진짜 상태는 신호들에 있다.
     tabs: Signal<Vec<Tab>>,
     cur: Signal<usize>,
@@ -190,6 +192,8 @@ impl Model {
             find_count: signal(0),
             editor_find: signal(None),
             saving: signal(false),
+            #[cfg(target_os = "linux")]
+            exporting_pdf: signal(false),
             tabs: signal(Vec::new()),
             cur: signal(0),
             scroll: element_ref(),
@@ -801,6 +805,29 @@ impl Model {
         self.save_to(None);
     }
 
+    #[cfg(target_os = "linux")]
+    fn export_pdf(self) {
+        use nsh_platform_linux::gtk4::gio;
+
+        let Some(doc) = self.loaded.get() else { return };
+        if self.exporting_pdf.get() {
+            return;
+        }
+        let path = doc.path.clone();
+        let text = self.current_text();
+        self.exporting_pdf.set(true);
+        self.say("PDF를 만드는 중이에요", false);
+        spawn(async move {
+            let result = gio::spawn_blocking(move || crate::pdf::export(&path, &text)).await;
+            self.exporting_pdf.set(false);
+            match result {
+                Ok(Ok(path)) => self.say(format!("PDF를 저장했어요: {}", path.display()), false),
+                Ok(Err(error)) => self.say(format!("PDF를 저장하지 못했어요: {error}"), true),
+                Err(_) => self.say("PDF를 만드는 중 오류가 발생했어요.", true),
+            }
+        });
+    }
+
     fn save_as(self) {
         let Some(l) = self.loaded.get() else { return };
         let owner = self.owner();
@@ -1298,6 +1325,19 @@ fn toolbar(m: Model) -> impl IntoElement {
             })
         }))
         .child(separator())
+        .child({
+            #[cfg(target_os = "linux")]
+            let export = Some(icon_button(
+                "PDF",
+                "PDF로 내보내기 (Ctrl+P)",
+                move || has_doc() && !m.exporting_pdf.get(),
+                || false,
+                move || m.export_pdf(),
+            ));
+            #[cfg(not(target_os = "linux"))]
+            let export: Option<AnyElement> = None;
+            export
+        })
         .child(icon_button(
             icon("\u{E8C8}", "⧉"),
             "문서 전체 복사 (Ctrl+Shift+C)",
@@ -1829,6 +1869,8 @@ fn toast_layer(m: Model) -> impl IntoElement {
 
 fn bind_keys(m: Model) {
     on_key("mod+o", move |_| m.open_dialog());
+    #[cfg(target_os = "linux")]
+    on_key("mod+p", move |_| m.export_pdf());
     on_key("mod+s", move |_| m.save());
     on_key("mod+shift+s", move |_| m.save_as());
     on_key("mod+shift+c", move |_| m.copy_all());

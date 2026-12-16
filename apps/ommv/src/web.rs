@@ -100,6 +100,18 @@ const FILES: &[(&str, &[u8])] = &[
 
 static PORT: OnceLock<Option<u16>> = OnceLock::new();
 
+#[cfg(target_os = "linux")]
+pub fn write_print_assets(dir: &std::path::Path) -> std::io::Result<()> {
+    for &(name, bytes) in FILES.iter().filter(|(name, _)| *name != "diagram.html") {
+        let path = dir.join(name);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(path, bytes)?;
+    }
+    Ok(())
+}
+
 fn content_type(name: &str) -> &'static str {
     match name.rsplit('.').next().unwrap_or("") {
         "html" => "text/html; charset=utf-8",

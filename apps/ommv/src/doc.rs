@@ -280,7 +280,7 @@ fn plain(block: &Block) -> String {
 /// 취소선은 `~~두 개~~` 만 인정한다. NSH 의 해석기는 `~하나~` 도 취소선으로 보는데, 우리말 글에서는 `1~2일 · 3~5일` 처럼
 /// 범위를 나타내는 물결표가 흔해서 숫자 사이가 지워진 것처럼 보였다. 같은 해석기로 물결표 하나짜리 취소선의 자리를 찾아
 /// 그 물결표만 `\~` 로 바꾼다 (코드·주소·수식 안의 물결표는 취소선이 아니므로 건드리지 않는다).
-fn keep_single_tildes(text: &str) -> std::borrow::Cow<'_, str> {
+pub(crate) fn keep_single_tildes(text: &str) -> std::borrow::Cow<'_, str> {
     let mut out = std::borrow::Cow::Borrowed(text);
     if !text.contains('~') {
         return out;
