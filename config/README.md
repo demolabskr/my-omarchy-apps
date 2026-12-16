@@ -22,6 +22,10 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [터미널 설정](terminal/README.md)의 글꼴 값만 사용 중인 터미널에 병합하세요. 모니터 해상도, 배율, 위치는 새 기기의 Omarchy 모니터 패널에서 선택합니다.
 
+## TailRemote
+
+[TailRemote 설정](tailremote/README.md)을 적용하면 같은 Tailscale 네트워크에 연결된 스마트폰의 브라우저에서 Omarchy 화면을 제어할 수 있습니다.
+
 ## 에이전트 기본 글쓰기
 
 [한국어 글쓰기 설정](agent-writing/README.md)을 적용하면 Omarchy 에이전트가 한국어 글을 작성하거나 다듬을 때 공용 스킬을 기본으로 사용합니다.
