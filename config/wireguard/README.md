@@ -25,3 +25,15 @@ Add each VPN destination to `ipv4.routes` as needed. Manual connection and disco
 After connecting manually, verify that `ip route get 1.1.1.1` uses the normal Ethernet or Wi-Fi interface and `ip route get 203.0.113.10` uses the WireGuard interface. Verify `connection.autoconnect` is `no` with `nmcli -g connection.autoconnect connection show "$profile"`.
 
 The real profile, private keys, endpoint and destination addresses must be kept in the local NetworkManager configuration.
+
+## App launcher
+
+Install the native Omarchy menu and application icon:
+
+```bash
+install -Dm755 config/wireguard/wireguard-menu ~/.local/bin/wireguard-menu
+install -Dm644 config/wireguard/wireguard.desktop ~/.local/share/applications/wireguard.desktop
+omarchy dock pin wireguard
+```
+
+Search for WireGuard in the app launcher (Super+Space). The menu lists only WireGuard profiles and displays their connection status. Select a profile to connect or disconnect it. Validate the desktop entry with `desktop-file-validate ~/.local/share/applications/wireguard.desktop`.

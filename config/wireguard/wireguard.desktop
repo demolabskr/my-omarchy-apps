@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=WireGuard
+GenericName=VPN
+Comment=Connect or disconnect WireGuard profiles
+Exec=wireguard-menu
+Icon=network-vpn
+Terminal=false
+Type=Application
+Categories=Network;
+StartupNotify=false

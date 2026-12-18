@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+notify() {
+    omarchy notification send --app-name WireGuard -i network-vpn "$@"
+}
+
+if ! profiles=$(nmcli -t -f UUID,TYPE connection show) ||
+   ! active=$(nmcli -t -f UUID connection show --active); then
+    notify 'WireGuard' '네트워크 연결 정보를 읽을 수 없습니다.'
+    exit 1
+fi
+
+choices=()
+ids=()
+actions=()
+while IFS=: read -r uuid type; do
+    [[ "$type" == wireguard ]] || continue
+    name=$(nmcli -g connection.id connection show uuid "$uuid")
+    if grep -Fxq "$uuid" <<< "$active"; then
+        label='연결됨 · 연결 해제'
+        action=down
+    else
+        label='연결 안 됨 · 연결'
+        action=up
+    fi
+    choices+=("$name — $label")
+    ids+=("$uuid")
+    actions+=("$action")
+done <<< "$profiles"
+
+if (( ${#choices[@]} == 0 )); then
+    notify 'WireGuard' '등록된 WireGuard 연결이 없습니다.'
+    exit 0
+fi
+
+selected=$(omarchy menu select 'WireGuard VPN' "${choices[@]}") || exit 0
+for i in "${!choices[@]}"; do
+    [[ "$selected" == "${choices[i]}" ]] || continue
+    if result=$(nmcli --wait 15 connection "${actions[i]}" uuid "${ids[i]}" 2>&1); then
+        if [[ "${actions[i]}" == up ]]; then
+            notify 'WireGuard 연결됨' 'VPN 인터페이스가 활성화되었습니다.'
+        else
+            notify 'WireGuard 연결 해제됨'
+        fi
+    else
+        notify 'WireGuard 연결 변경 실패' "$result"
+        exit 1
+    fi
+    exit 0
+done
