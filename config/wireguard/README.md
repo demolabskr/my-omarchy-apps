@@ -22,6 +22,16 @@ fi
 
 Add each VPN destination to `ipv4.routes` as needed. Manual connection and disconnection use `nmcli connection up "$profile"` and `nmcli connection down "$profile"`.
 
+For a website that must be reached through the VPN, resolve its hostname with `getent ahostsv4 app.example.com` and confirm each required IP address with the VPN administrator. Add those addresses to the existing routes, for example:
+
+```bash
+nmcli connection modify "$profile" +ipv4.routes '203.0.113.20/32'
+nmcli connection up "$profile"
+ip route get 203.0.113.20
+```
+
+Verify HTTPS access with `curl -I https://app.example.com/`, using the actual hostname. If TLS verification reports an expired certificate, check the system clock and the server's certificate validity. If the website's DNS addresses change, update the VPN routes accordingly.
+
 After connecting manually, verify that `ip route get 1.1.1.1` uses the normal Ethernet or Wi-Fi interface and `ip route get 203.0.113.10` uses the WireGuard interface. Verify `connection.autoconnect` is `no` with `nmcli -g connection.autoconnect connection show "$profile"`.
 
 The real profile, private keys, endpoint and destination addresses must be kept in the local NetworkManager configuration.
