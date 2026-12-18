@@ -22,6 +22,8 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [터미널 설정](terminal/README.md)의 글꼴 값만 사용 중인 터미널에 병합하세요. 모니터 해상도, 배율, 위치는 새 기기의 Omarchy 모니터 패널에서 선택합니다.
 
+[SSH 접속 별칭 설정](ssh/README.md)을 참고해 서버별 주소와 계정을 로컬 SSH 설정에 추가합니다.
+
 ## TailRemote
 
 [TailRemote 설정](tailremote/README.md)을 적용하면 같은 Tailscale 네트워크에 연결된 스마트폰의 브라우저에서 Omarchy 화면을 제어할 수 있습니다.
