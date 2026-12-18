@@ -1,0 +1,115 @@
+#!/usr/bin/python
+import logging
+import subprocess
+from pathlib import Path
+
+import dbus
+import dbus.service
+from dbus.mainloop.glib import DBusGMainLoop
+import gi
+
+gi.require_version("NM", "1.0")
+from gi.repository import GLib, NM
+
+
+ITEM = "org.kde.StatusNotifierItem"
+WATCHER = "org.kde.StatusNotifierWatcher"
+PROPERTIES = "org.freedesktop.DBus.Properties"
+ITEM_PATH = "/StatusNotifierItem"
+
+
+class WireGuardTray(dbus.service.Object):
+    def __init__(self):
+        # A private session-bus connection lets the tray item disappear when
+        # the last WireGuard connection is deactivated.
+        self.bus = dbus.SessionBus(private=True)
+        super().__init__(self.bus, ITEM_PATH)
+        self.watch = self.bus.watch_name_owner(WATCHER, self.register)
+
+    def register(self, owner):
+        if not owner:
+            return
+        try:
+            watcher = self.bus.get_object(owner, "/StatusNotifierWatcher", introspect=False)
+            watcher.RegisterStatusNotifierItem(ITEM_PATH, dbus_interface=WATCHER, timeout=3)
+        except dbus.DBusException:
+            logging.exception("Could not register the WireGuard tray item")
+
+    def close(self):
+        self.watch.cancel()
+        self.remove_from_connection()
+        self.bus.close()
+
+    @dbus.service.method(ITEM, in_signature="ii", out_signature="")
+    def Activate(self, x, y):
+        subprocess.Popen([str(Path.home() / ".local/bin/wireguard-menu")])
+
+    @dbus.service.method(ITEM, in_signature="ii", out_signature="")
+    def ContextMenu(self, x, y):
+        self.Activate(x, y)
+
+    @dbus.service.method(PROPERTIES, in_signature="s", out_signature="a{sv}")
+    def GetAll(self, interface):
+        if interface != ITEM:
+            return {}
+        return {
+            "Category": "SystemServices",
+            "Id": "wireguard-active",
+            "Title": "WireGuard · 연결됨",
+            "Status": "Active",
+            "IconName": "network-vpn-symbolic",
+            "ItemIsMenu": dbus.Boolean(False),
+        }
+
+    @dbus.service.method(PROPERTIES, in_signature="ss", out_signature="v")
+    def Get(self, interface, name):
+        properties = self.GetAll(interface)
+        if name not in properties:
+            raise dbus.exceptions.DBusException(
+                name, name="org.freedesktop.DBus.Error.UnknownProperty"
+            )
+        return properties[name]
+
+
+class WireGuardMonitor:
+    def __init__(self):
+        self.client = NM.Client.new(None)
+        self.tray = None
+        self.handlers = []
+        self.client.connect("notify::active-connections", self.connections_changed)
+        self.connections_changed()
+
+    def connections_changed(self, *_args):
+        for connection, handler in self.handlers:
+            connection.disconnect(handler)
+        self.handlers = [
+            (connection, connection.connect("notify::state", self.update))
+            for connection in self.client.get_active_connections()
+        ]
+        self.update()
+
+    def update(self, *_args):
+        active = any(
+            connection.get_connection_type() == "wireguard"
+            and connection.get_state() == NM.ActiveConnectionState.ACTIVATED
+            for connection in self.client.get_active_connections()
+        )
+        if active and self.tray is None:
+            self.tray = WireGuardTray()
+        elif not active and self.tray is not None:
+            self.tray.close()
+            self.tray = None
+
+
+def main():
+    DBusGMainLoop(set_as_default=True)
+    monitor = WireGuardMonitor()
+    try:
+        GLib.MainLoop().run()
+    finally:
+        if monitor.tray is not None:
+            monitor.tray.close()
+
+
+if __name__ == "__main__":
+    main()

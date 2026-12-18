@@ -37,3 +37,18 @@ omarchy dock pin wireguard
 ```
 
 Search for WireGuard in the app launcher (Super+Space). The menu lists only WireGuard profiles and displays their connection status. Select a profile to connect or disconnect it. Validate the desktop entry with `desktop-file-validate ~/.local/share/applications/wireguard.desktop`.
+
+## System tray connection indicator
+
+Requires `python-dbus`, `python-gobject`, and `libnm`. Install and start the user service:
+
+```bash
+install -Dm755 config/wireguard/wireguard-tray ~/.local/bin/wireguard-tray
+install -Dm644 config/wireguard/wireguard-tray.service ~/.config/systemd/user/wireguard-tray.service
+systemctl --user daemon-reload
+systemctl --user enable --now wireguard-tray.service
+```
+
+The service listens for NetworkManager connection-state changes and registers a system tray lock icon when at least one WireGuard interface is activated. Click the icon to open the WireGuard connection menu. The icon disappears when the last WireGuard connection is deactivated. The service does not initiate a VPN connection or modify routing.
+
+Check service status with `systemctl --user is-active wireguard-tray.service`. Disable the indicator with `systemctl --user disable --now wireguard-tray.service`.
