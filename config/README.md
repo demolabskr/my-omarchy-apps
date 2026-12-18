@@ -59,3 +59,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 ## Ego Lite Spaces
 
 [Ego Lite 리눅스 포트](https://github.com/invergent-ai/agenticbrowser)를 설치한 뒤 `ego-browser --install-desktop-entry`로 실행기를 등록합니다. Omarchy의 Google Chrome을 쓴다면 실행기의 `Exec=` 뒤에 `/usr/bin/env EGO_LINUX_CHROME=/opt/google/chrome/chrome `을 추가합니다. 실행기가 Omarchy의 Chrome 래퍼를 거치지 않고 전용 프로필을 시작하도록 하는 설정입니다. `gtk-launch ego-lite-linux`로 Spaces 탭을 열고 `ego-browser --doctor`에서 브라우저가 실행 중인지 확인합니다.
+
+## WireGuard
+
+[WireGuard 분할 라우팅 설정](wireguard/README.md)을 적용하면 VPN을 수동 연결하고 지정한 목적지의 트래픽만 VPN을 통해 전송할 수 있습니다.

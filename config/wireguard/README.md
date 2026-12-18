@@ -1,0 +1,27 @@
+# WireGuard split routing
+
+Requires NetworkManager (`nmcli`) with WireGuard support and an exported WireGuard configuration file. Import the configuration locally and protect the file because it contains a private key.
+
+Use the connection name from the imported profile and the VPN destination networks provided by the administrator. Before importing a new profile, restrict `AllowedIPs` in a private copy of the export to those destinations and remove its `DNS` field if present. NetworkManager may activate a newly imported profile immediately. The address below is an example from a documentation-only range.
+
+```bash
+nmcli connection import type wireguard file /path/to/profile.conf
+profile=profile
+nmcli connection modify "$profile" \
+    connection.autoconnect no \
+    wireguard.peer-routes no \
+    wireguard.ip4-auto-default-route no \
+    wireguard.ip6-auto-default-route no \
+    ipv4.never-default yes ipv6.never-default yes \
+    ipv4.ignore-auto-dns yes ipv6.ignore-auto-dns yes \
+    ipv4.routes '203.0.113.10/32' ipv4.dns '' ipv6.dns ''
+if nmcli -g GENERAL.STATE connection show "$profile" | grep -qx activated; then
+    nmcli connection down "$profile"
+fi
+```
+
+Add each VPN destination to `ipv4.routes` as needed. Manual connection and disconnection use `nmcli connection up "$profile"` and `nmcli connection down "$profile"`.
+
+After connecting manually, verify that `ip route get 1.1.1.1` uses the normal Ethernet or Wi-Fi interface and `ip route get 203.0.113.10` uses the WireGuard interface. Verify `connection.autoconnect` is `no` with `nmcli -g connection.autoconnect connection show "$profile"`.
+
+The real profile, private keys, endpoint and destination addresses must be kept in the local NetworkManager configuration.
