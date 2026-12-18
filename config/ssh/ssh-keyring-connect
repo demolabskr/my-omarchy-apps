@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# OpenSSH calls this script with the password prompt as its only argument.
+if [[ ${SSH_KEYRING_ASKPASS:-} == 1 ]]; then
+  [[ $# == 1 && $1 == *password:* ]] || exit 1
+  exec secret-tool lookup service ssh hostname "$SSH_KEYRING_HOST" username "$SSH_KEYRING_USER" port "$SSH_KEYRING_PORT"
+fi
+
+replace_password=false
+if [[ ${1:-} == --store ]]; then
+  replace_password=true
+  shift
+fi
+
+if [[ $# != 1 || $1 == -* ]]; then
+  echo 'Usage: ssh-keyring-connect [--store] <ssh-alias>' >&2
+  exit 1
+fi
+
+alias=$1
+config=$(ssh -G -- "$alias" 2>/dev/null)
+hostname=$(awk '$1 == "hostname" {print $2; exit}' <<< "$config")
+username=$(awk '$1 == "user" {print $2; exit}' <<< "$config")
+port=$(awk '$1 == "port" {print $2; exit}' <<< "$config")
+
+if [[ -z $hostname || -z $username || -z $port ]]; then
+  echo 'Could not resolve the SSH connection settings.' >&2
+  exit 1
+fi
+
+attributes=(service ssh hostname "$hostname" username "$username" port "$port")
+if $replace_password || ! secret-tool lookup "${attributes[@]}" >/dev/null; then
+  secret-tool store --label="SSH password for $alias" "${attributes[@]}"
+fi
+
+export SSH_KEYRING_ASKPASS=1
+export SSH_KEYRING_HOST="$hostname" SSH_KEYRING_USER="$username" SSH_KEYRING_PORT="$port"
+export SSH_ASKPASS="$0" SSH_ASKPASS_REQUIRE=force
+
+exec ssh -o PreferredAuthentications=password -o NumberOfPasswordPrompts=1 -o StrictHostKeyChecking=yes -- "$alias"
