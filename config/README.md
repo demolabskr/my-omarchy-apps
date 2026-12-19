@@ -42,6 +42,10 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [TXT 파일 연결 설정](text-editor/README.md)을 적용하면 파일 관리자에서 텍스트 파일을 열 때 Mousepad가 실행됩니다.
 
+## Markdown 뷰어
+
+[Markdown 파일 연결 설정](markdown-viewer/README.md)을 적용하면 파일 관리자에서 `.md` 파일을 열 때 md-viewer가 실행됩니다.
+
 ## Zoom Workplace
 
 `omarchy pkg aur add zoom`으로 설치합니다. AUR 패키지는 Zoom의 공식 Arch Linux 배포본을 사용하며 기존 PipeWire 구성에서 설치할 수 있습니다. `pacman -Q zoom`으로 설치를 확인하고 앱 실행기에서 Zoom Workplace를 엽니다.
