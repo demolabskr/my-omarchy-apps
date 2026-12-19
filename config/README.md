@@ -32,6 +32,10 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [한국어 글쓰기 설정](agent-writing/README.md)을 적용하면 Omarchy 에이전트가 한국어 글을 작성하거나 다듬을 때 공용 스킬을 기본으로 사용합니다.
 
+## OpenCode
+
+`omarchy install ai cli opencode`로 Omarchy 공식 패키지와 앱 실행기를 설치합니다. `opencode --version`으로 설치를 확인하고 앱 실행기에서 OpenCode를 열거나 터미널에서 `opencode`를 실행합니다. 공용 에이전트 지침은 설치 과정에서 연동됩니다.
+
 ## XnView MP
 
 `omarchy pkg aur add xnviewmp`로 설치한 다음 `omarchy dock pin XnView`를 실행합니다. `omarchy dock pinned | grep -Fx XnView`로 고정을 확인하고, 독의 XnView 아이콘으로 앱을 엽니다.
