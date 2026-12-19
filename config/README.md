@@ -42,6 +42,10 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [TXT 파일 연결 설정](text-editor/README.md)을 적용하면 파일 관리자에서 텍스트 파일을 열 때 Mousepad가 실행됩니다.
 
+## LibreOffice
+
+[Office 파일 연결 설정](office-defaults/README.md)을 적용하면 XLS·XLSX는 Calc로, DOC·DOCX는 Writer로 열립니다.
+
 ## Markdown 뷰어
 
 [Markdown 파일 연결 설정](markdown-viewer/README.md)을 적용하면 파일 관리자에서 `.md` 파일을 열 때 md-viewer가 실행됩니다.
