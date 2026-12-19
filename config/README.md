@@ -44,7 +44,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 ## LibreOffice
 
-[Office 파일 연결 설정](office-defaults/README.md)을 적용하면 XLS·XLSX는 Calc로, DOC·DOCX는 Writer로 열립니다.
+[Office 파일 연결 설정](office-defaults/README.md)을 적용하면 XLS·XLSX는 Calc로, DOC·DOCX는 Writer로, PPT·PPTX는 Impress로 열립니다.
 
 ## Markdown 뷰어
 
