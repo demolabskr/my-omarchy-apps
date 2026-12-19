@@ -11,7 +11,6 @@ cd my-omarchy-apps
 | --- | --- |
 | [Interval](apps/interval/README.md) | 휴식 알림, 트레이 타이머, 사용 현황 |
 | [YouTube Studio Duo](apps/studio-duo/README.md) | YouTube Studio 채널을 좌우 패널로 관리 |
-| [OMMV](apps/ommv/README.md) | Markdown 뷰어 및 편집기, Mermaid와 KaTeX 지원 |
 | [비트코인 렌더러](apps/bitcoin-renderer/README.md) | 맥 덱 대기열에서 작업을 받아 Omarchy에서 MP4로 합성 |
 
 [설정 복원 안내](config/README.md)에서 단축키, 한국어 화면 녹화 메뉴, 상단 바와 독, 터미널 글꼴, 앱 복원, Cliamp 트레이, Dolphin과 Chrome 실행기 적용 방법을 확인할 수 있습니다.
