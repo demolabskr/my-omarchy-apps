@@ -91,6 +91,7 @@ unsafe extern "C" {
 
 #[link(name = "gobject-2.0")]
 unsafe extern "C" {
+    pub fn g_object_new(object_type: usize, first_property_name: Str, ...) -> Object;
     pub fn g_object_ref(object: Object) -> Object;
     pub fn g_object_get_data(object: Object, key: Str) -> Object;
     pub fn g_object_set_data(object: Object, key: Str, data: Object);
@@ -117,16 +118,23 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub fn webkit_website_data_manager_new(first_option: Str, ...) -> Object;
     pub fn webkit_web_context_new_with_website_data_manager(manager: Object) -> Object;
+    pub fn webkit_web_context_set_cache_model(context: Object, model: c_int);
     pub fn webkit_web_context_get_cookie_manager(context: Object) -> Object;
     pub fn webkit_cookie_manager_set_persistent_storage(
         manager: Object,
         filename: Str,
         storage: c_int,
     );
-    pub fn webkit_web_view_new_with_context(context: Object) -> Object;
+    pub fn webkit_web_view_get_type() -> usize;
+    pub fn webkit_website_policies_new_with_policies(first_policy: Str, ...) -> Object;
     pub fn webkit_web_view_new_with_related_view(view: Object) -> Object;
     pub fn webkit_web_view_get_settings(view: Object) -> Object;
     pub fn webkit_settings_set_hardware_acceleration_policy(settings: Object, policy: c_int);
+    pub fn webkit_settings_set_media_playback_requires_user_gesture(
+        settings: Object,
+        enabled: c_int,
+    );
+    pub fn webkit_settings_set_enable_page_cache(settings: Object, enabled: c_int);
     pub fn webkit_web_view_get_uri(view: Object) -> Str;
     pub fn webkit_web_view_get_page_id(view: Object) -> u64;
     pub fn webkit_web_view_load_uri(view: Object, uri: Str);

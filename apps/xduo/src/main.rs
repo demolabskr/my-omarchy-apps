@@ -17,6 +17,8 @@ const VERTICAL: i32 = 1;
 const ALIGN_CENTER: i32 = 3;
 const SQLITE_COOKIE_STORAGE: i32 = 1;
 const HARDWARE_ACCELERATION_POLICY_NEVER: i32 = 2;
+const CACHE_MODEL_DOCUMENT_BROWSER: i32 = 2;
+const AUTOPLAY_DENY: i32 = 2;
 const BUTTON_PRESS_MASK: i32 = 1 << 8;
 const SIDE_BACK_BUTTON: u32 = 8;
 const WAYLAND_BACK_BUTTON: u32 = 11;
@@ -198,10 +200,13 @@ extern "C" fn close_popup_with_parent(window: Object, _: Object) {
 fn configure_web_view(view: Object, pane: Object) {
     // Use software compositing so resizing a pane does not rely on GPU buffers.
     unsafe {
+        let settings = webkit_web_view_get_settings(view);
         webkit_settings_set_hardware_acceleration_policy(
-            webkit_web_view_get_settings(view),
+            settings,
             HARDWARE_ACCELERATION_POLICY_NEVER,
         );
+        webkit_settings_set_media_playback_requires_user_gesture(settings, 1);
+        webkit_settings_set_enable_page_cache(settings, 0);
         gtk_widget_add_events(view, BUTTON_PRESS_MASK);
         g_object_set_data(view, PANE_NAME.as_ptr(), pane);
     }
@@ -268,13 +273,29 @@ fn pane(
             null::<std::ffi::c_char>(),
         );
         let context = webkit_web_context_new_with_website_data_manager(manager);
+        // Keep a moderate resource cache for each account.
+        webkit_web_context_set_cache_model(context, CACHE_MODEL_DOCUMENT_BROWSER);
         let cookies = webkit_web_context_get_cookie_manager(context);
         webkit_cookie_manager_set_persistent_storage(
             cookies,
             profile.cookies.as_ptr(),
             SQLITE_COOKIE_STORAGE,
         );
-        let view = webkit_web_view_new_with_context(context);
+        // Deny even muted autoplay; WebKit still allows user-initiated playback.
+        let policies = webkit_website_policies_new_with_policies(
+            c"autoplay".as_ptr(),
+            AUTOPLAY_DENY,
+            null::<std::ffi::c_char>(),
+        );
+        let view = g_object_new(
+            webkit_web_view_get_type(),
+            c"web-context".as_ptr(),
+            context,
+            c"website-policies".as_ptr(),
+            policies,
+            null::<std::ffi::c_char>(),
+        );
+        g_object_unref(policies);
         configure_web_view(view, name.as_ptr().cast_mut().cast());
         g_object_unref(context);
         g_object_unref(manager);
@@ -513,7 +534,7 @@ fn run() -> io::Result<i32> {
 fn main() -> std::process::ExitCode {
     unsafe {
         log_event(format_args!(
-            "X Duo started pid={} webkit={}.{}.{}",
+            "X Duo started pid={} webkit={}.{}.{} autoplay=deny cache=moderate page-cache=disabled compositing=software",
             std::process::id(),
             webkit_get_major_version(),
             webkit_get_minor_version(),
