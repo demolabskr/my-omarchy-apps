@@ -117,7 +117,11 @@ unsafe extern "C" {
 #[link(name = "webkit2gtk-4.1")]
 unsafe extern "C" {
     pub fn webkit_website_data_manager_new(first_option: Str, ...) -> Object;
-    pub fn webkit_web_context_new_with_website_data_manager(manager: Object) -> Object;
+    pub fn webkit_web_context_get_type() -> usize;
+    pub fn webkit_memory_pressure_settings_new() -> Object;
+    pub fn webkit_memory_pressure_settings_set_memory_limit(settings: Object, limit: u32);
+    pub fn webkit_memory_pressure_settings_set_kill_threshold(settings: Object, threshold: f64);
+    pub fn webkit_memory_pressure_settings_free(settings: Object);
     pub fn webkit_web_context_set_cache_model(context: Object, model: c_int);
     pub fn webkit_web_context_get_cookie_manager(context: Object) -> Object;
     pub fn webkit_cookie_manager_set_persistent_storage(

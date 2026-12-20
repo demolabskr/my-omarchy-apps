@@ -18,6 +18,7 @@ const ALIGN_CENTER: i32 = 3;
 const SQLITE_COOKIE_STORAGE: i32 = 1;
 const HARDWARE_ACCELERATION_POLICY_NEVER: i32 = 2;
 const CACHE_MODEL_DOCUMENT_BROWSER: i32 = 2;
+const WEB_PROCESS_MEMORY_LIMIT_MB: u32 = 1536;
 const AUTOPLAY_DENY: i32 = 2;
 const BUTTON_PRESS_MASK: i32 = 1 << 8;
 const SIDE_BACK_BUTTON: u32 = 8;
@@ -299,7 +300,19 @@ fn pane(
             profile.cache.as_ptr(),
             null::<std::ffi::c_char>(),
         );
-        let context = webkit_web_context_new_with_website_data_manager(manager);
+        // Start reclaiming unused memory earlier while allowing active pages to keep running.
+        let memory = webkit_memory_pressure_settings_new();
+        webkit_memory_pressure_settings_set_memory_limit(memory, WEB_PROCESS_MEMORY_LIMIT_MB);
+        webkit_memory_pressure_settings_set_kill_threshold(memory, 0.0);
+        let context = g_object_new(
+            webkit_web_context_get_type(),
+            c"website-data-manager".as_ptr(),
+            manager,
+            c"memory-pressure-settings".as_ptr(),
+            memory,
+            null::<std::ffi::c_char>(),
+        );
+        webkit_memory_pressure_settings_free(memory);
         // Keep a moderate resource cache for each account.
         webkit_web_context_set_cache_model(context, CACHE_MODEL_DOCUMENT_BROWSER);
         let cookies = webkit_web_context_get_cookie_manager(context);
@@ -423,7 +436,7 @@ fn pane_toggle(mut state: PaneToggle, show_label: &CStr) {
             Some(drop_pane_toggle),
             0,
         );
-        (*state).open();
+        gtk_widget_show(button);
     }
 }
 
@@ -471,14 +484,14 @@ extern "C" fn activate(app: Object, user_data: Object) {
                     left_slot,
                     &state.left,
                     c"왼쪽 계정",
-                    c"왼쪽 계정 열기",
+                    c"왼쪽 계정 연결",
                     c"left",
                 ),
                 (
                     right_slot,
                     &state.right,
                     c"오른쪽 계정",
-                    c"오른쪽 계정 열기",
+                    c"오른쪽 계정 연결",
                     c"right",
                 ),
             ]
@@ -488,14 +501,14 @@ extern "C" fn activate(app: Object, user_data: Object) {
                     left_slot,
                     &state.left,
                     c"Left account",
-                    c"Open left account",
+                    c"Connect left account",
                     c"left",
                 ),
                 (
                     right_slot,
                     &state.right,
                     c"Right account",
-                    c"Open right account",
+                    c"Connect right account",
                     c"right",
                 ),
             ]
@@ -561,7 +574,7 @@ fn run() -> io::Result<i32> {
 fn main() -> std::process::ExitCode {
     unsafe {
         log_event(format_args!(
-            "X Duo started pid={} webkit={}.{}.{} autoplay=deny cache=moderate page-cache=disabled compositing=software opfs=enabled",
+            "X Duo started pid={} webkit={}.{}.{} autoplay=deny cache=moderate page-cache=disabled compositing=software opfs=enabled web-process-memory-target-mb={WEB_PROCESS_MEMORY_LIMIT_MB}",
             std::process::id(),
             webkit_get_major_version(),
             webkit_get_minor_version(),
