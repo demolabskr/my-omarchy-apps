@@ -1,0 +1,28 @@
+# X Duo
+
+X 계정 두 개를 좌우 패널에서 동시에 사용하는 GTK 3 및 WebKitGTK 기반 앱입니다. 패널마다 로그인 프로필을 따로 저장합니다. 필요에 따라 특정 패널을 닫거나 다시 열 수 있습니다.
+
+## 로그
+
+`${XDG_DATA_HOME:-$HOME/.local/share}/xduo/logs/`에 실행마다 `session-*.log` 파일을 만듭니다. 앱 실행 및 종료 시각, WebKit 버전, 좌우 웹 프로세스 종료 사유, 페이지 로딩 오류 코드, GTK와 WebKit의 표준 오류 출력을 기록합니다. 앱 내부 오류 이벤트에는 방문한 주소를 기록하지 않습니다. 라이브러리가 출력하는 진단 메시지에는 주소 등의 정보가 포함될 수 있습니다. 로그는 사용자만 읽을 수 있도록 생성됩니다.
+
+최근 로그 확인 방법은 다음과 같습니다.
+
+```sh
+ls -lt "${XDG_DATA_HOME:-$HOME/.local/share}/xduo/logs/"
+```
+
+## 빌드 및 설치
+
+Omarchy에서 Rust, GTK 3 및 WebKitGTK 4.1이 필요합니다.
+
+```sh
+cargo test --locked
+cargo build --release --locked
+install -Dm755 target/release/xduo ~/.local/lib/xduo/xduo
+install -Dm755 share/xduo ~/.local/bin/xduo
+install -Dm644 share/local.xduo.App.desktop ~/.local/share/applications/local.xduo.App.desktop
+install -Dm644 share/local.xduo.App.svg ~/.local/share/icons/hicolor/scalable/apps/local.xduo.App.svg
+```
+
+앱 실행기에서 X Duo를 실행하고 새 세션 로그에 `X Duo started`가 기록되는지 확인합니다.

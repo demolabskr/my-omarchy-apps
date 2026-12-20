@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+launcher=$(readlink -f -- "$0")
+binary="$(dirname -- "$launcher")/../lib/xduo/xduo"
+case ${XDG_DATA_HOME:-} in
+    /*) data_home=$XDG_DATA_HOME ;;
+    *) data_home=$HOME/.local/share ;;
+esac
+log_dir="$data_home/xduo/logs"
+umask 077
+if ! mkdir -p -- "$log_dir" ||
+    ! log=$(mktemp "$log_dir/session-$(date +%Y%m%d-%H%M%S)-XXXXXX.log"); then
+    printf 'X Duo: unable to create log in %s\n' "$log_dir" >&2
+    exec "$binary" "$@"
+fi
+
+printf 'X Duo log: %s\n' "$log" >&2
+exec >> "$log" 2>&1
+printf '[%s] launcher started\n' "$(date -Iseconds)"
+"$binary" "$@"
+status=$?
+printf '[%s] launcher exit status=%s\n' "$(date -Iseconds)" "$status"
+if (( status >= 128 )); then
+    printf '[%s] possible signal termination: %s\n' "$(date -Iseconds)" "$((status - 128))"
+fi
+exit "$status"

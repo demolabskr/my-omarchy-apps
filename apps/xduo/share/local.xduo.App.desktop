@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=X Duo
+Comment=Use two X accounts side by side
+Comment[ko]=두 X 계정을 한 창에서 나란히 사용
+Exec=xduo
+Icon=local.xduo.App
+Categories=Network;
+Terminal=false
