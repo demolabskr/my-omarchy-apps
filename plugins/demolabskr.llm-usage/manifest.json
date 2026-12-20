@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "demolabskr.llm-usage",
+  "name": "LLM Usage",
+  "version": "1.0.0",
+  "author": "demolabskr",
+  "license": "MIT",
+  "description": "GPT (Codex), Claude, and OpenCode usage shown right in the top bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "LLM Usage",
+    "description": "Remaining GPT, Claude, and OpenCode limits in the bar, with a detail card on click",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "refreshIntervalMin": 5 },
+    "schema": [
+      { "key": "refreshIntervalMin", "type": "integer", "label": "Refresh interval (minutes)", "min": 1, "max": 120, "step": 1, "defaultValue": 5 }
+    ]
+  }
+}

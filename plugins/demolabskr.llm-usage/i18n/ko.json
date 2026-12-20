@@ -1,0 +1,15 @@
+{
+  "left": "%1% 남음",
+  "signIn": "로그인 필요",
+  "bar.signIn": "로그인",
+  "bar.tokens": "%1 토큰",
+  "tokens": "오늘 %1 토큰 · 최근 7일 %2 토큰",
+  "noRecord": "사용량 기록 없음",
+  "stale": "이전 값 표시 중",
+  "duration.dh": "%1일 %2시간",
+  "duration.hm": "%1시간 %2분",
+  "duration.m": "%1분",
+  "updated": "%1 갱신",
+  "refreshing": "갱신 중…",
+  "hint": "클릭: 자세히 · 우클릭: 지금 새로고침"
+}
