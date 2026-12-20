@@ -135,6 +135,10 @@ unsafe extern "C" {
         enabled: c_int,
     );
     pub fn webkit_settings_set_enable_page_cache(settings: Object, enabled: c_int);
+    pub fn webkit_settings_get_all_features() -> Object;
+    pub fn webkit_feature_list_find(features: Object, identifier: Str) -> Object;
+    pub fn webkit_settings_set_feature_enabled(settings: Object, feature: Object, enabled: c_int);
+    pub fn webkit_feature_list_unref(features: Object);
     pub fn webkit_web_view_get_uri(view: Object) -> Str;
     pub fn webkit_web_view_get_page_id(view: Object) -> u64;
     pub fn webkit_web_view_load_uri(view: Object, uri: Str);

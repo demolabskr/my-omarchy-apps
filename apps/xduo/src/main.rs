@@ -24,6 +24,32 @@ const SIDE_BACK_BUTTON: u32 = 8;
 const WAYLAND_BACK_BUTTON: u32 = 11;
 const PANE_NAME: &CStr = c"xduo-pane-name";
 
+fn enable_origin_private_file_system(settings: Object) {
+    // X Chat checks for OPFS and uses writable files within the website's own storage.
+    unsafe {
+        let features = webkit_settings_get_all_features();
+        for identifier in [
+            c"StorageAPI",
+            c"StorageAPIEstimate",
+            c"FileSystem",
+            c"AccessHandle",
+            c"FileSystemWritableStream",
+            c"FileSystemHandleSerialization",
+        ] {
+            let feature = webkit_feature_list_find(features, identifier.as_ptr());
+            if feature.is_null() {
+                log_event(format_args!(
+                    "WebKit storage feature unavailable: {}",
+                    identifier.to_string_lossy()
+                ));
+            } else {
+                webkit_settings_set_feature_enabled(settings, feature, 1);
+            }
+        }
+        webkit_feature_list_unref(features);
+    }
+}
+
 fn log_event(message: std::fmt::Arguments<'_>) {
     unsafe {
         let time = g_date_time_new_now_local();
@@ -207,6 +233,7 @@ fn configure_web_view(view: Object, pane: Object) {
         );
         webkit_settings_set_media_playback_requires_user_gesture(settings, 1);
         webkit_settings_set_enable_page_cache(settings, 0);
+        enable_origin_private_file_system(settings);
         gtk_widget_add_events(view, BUTTON_PRESS_MASK);
         g_object_set_data(view, PANE_NAME.as_ptr(), pane);
     }
@@ -534,7 +561,7 @@ fn run() -> io::Result<i32> {
 fn main() -> std::process::ExitCode {
     unsafe {
         log_event(format_args!(
-            "X Duo started pid={} webkit={}.{}.{} autoplay=deny cache=moderate page-cache=disabled compositing=software",
+            "X Duo started pid={} webkit={}.{}.{} autoplay=deny cache=moderate page-cache=disabled compositing=software opfs=enabled",
             std::process::id(),
             webkit_get_major_version(),
             webkit_get_minor_version(),
