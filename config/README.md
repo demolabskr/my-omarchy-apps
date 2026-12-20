@@ -42,10 +42,6 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 기본 이미지 뷰어로 지정하려면 `xnviewmp`와 `gio`가 설치된 상태에서 `bash config/image-viewer/set-xnview-default.sh`를 실행합니다. `xdg-mime query default image/png`와 `xdg-mime query default image/webp`가 모두 `XnView.desktop`을 출력하는지 확인합니다.
 
-## Tangram
-
-`omarchy pkg add tangram`으로 Arch 공식 저장소의 패키지와 의존성을 설치합니다. `omarchy dock pin re.sonny.Tangram`으로 독에 고정하고 `pacman -Q tangram` 및 `omarchy dock pinned | grep -Fx re.sonny.Tangram`으로 확인합니다. 앱 실행기에서 Tangram을 선택하거나 `gtk-launch re.sonny.Tangram`으로 엽니다.
-
 ## Mousepad
 
 [TXT 파일 연결 설정](text-editor/README.md)을 적용하면 파일 관리자에서 텍스트 파일을 열 때 Mousepad가 실행됩니다.
