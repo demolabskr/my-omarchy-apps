@@ -127,7 +127,8 @@
       "com.anthropic.Claude",
       "YouTube",
       "XnView",
-      "org.telegram.desktop.desktop"
+      "org.telegram.desktop.desktop",
+      "re.sonny.Tangram"
     ],
     "visibility": "hidden"
   },
