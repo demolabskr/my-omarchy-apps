@@ -1,0 +1,6 @@
+{
+  "label": "RAM %1%",
+  "empty": "RAM --",
+  "tooltip": "RAM 사용량 %1 / %2 GiB",
+  "unavailable": "RAM 사용량을 읽을 수 없습니다"
+}

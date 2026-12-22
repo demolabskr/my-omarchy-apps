@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "demolabskr.ram",
+  "name": "RAM Usage",
+  "version": "1.0.0",
+  "author": "demolabskr",
+  "description": "Shows current RAM usage",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "RAM Usage",
+    "description": "Shows current RAM usage",
+    "category": "Info",
+    "allowMultiple": false,
+    "defaultSection": "centerEnd"
+  }
+}
