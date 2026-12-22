@@ -48,6 +48,9 @@
           "id": "demolabskr.ram"
         },
         {
+          "id": "demolabskr.llm-usage"
+        },
+        {
           "id": "omarchy.system-update"
         }
       ],
@@ -74,9 +77,6 @@
         },
         {
           "id": "omarchy.tailscale"
-        },
-        {
-          "id": "demolabskr.llm-usage"
         },
         {
           "id": "omarchy.agents"

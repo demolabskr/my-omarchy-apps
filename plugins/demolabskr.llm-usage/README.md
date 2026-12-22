@@ -38,6 +38,12 @@ omarchy plugin validate ~/.config/omarchy/plugins/demolabskr.llm-usage
 omarchy bar put demolabskr.llm-usage --before omarchy.agents
 ```
 
+[RAM 위젯](../demolabskr.ram/README.md) 오른쪽에 두려면 두 위젯을 추가한 뒤 아래 명령을 실행합니다.
+
+```bash
+omarchy bar move demolabskr.llm-usage --section centerEnd --after demolabskr.ram
+```
+
 플러그인 ID 앞부분을 자신의 사용자 이름으로 바꾸려면 폴더 이름, `manifest.json`의 `id`와 `author`, `BarWidget.qml`의 `moduleName`을 함께 바꿉니다.
 
 새로고침 주기는 바 설정의 위젯 항목에서 `refreshIntervalMin`(분, 1~120)으로 바꿉니다.
