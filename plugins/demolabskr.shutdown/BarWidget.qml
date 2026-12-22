@@ -17,7 +17,7 @@ BarWidget {
     text: "󰐥"
     tooltipText: strings.t("shutdown")
     onPressed: function(mouseButton) {
-      if (mouseButton === Qt.LeftButton) root.bar.run("omarchy system shutdown")
+      if (mouseButton === Qt.LeftButton) root.bar.run("if command -v encore >/dev/null; then timeout 20 encore prepare-exit; fi; omarchy system shutdown")
     }
   }
 }

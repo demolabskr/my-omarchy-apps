@@ -15,7 +15,8 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 - [실행기](shortcuts/)에서 필요한 `.desktop` 파일을 `~/.local/share/applications/`에 복사합니다. Chrome 실행기는 한국어 로캘 `ko_KR.UTF-8`을 사용합니다. Dolphin 실행기는 [QtEngine 설정](qtengine/dolphin.json)을 `~/.config/qtengine/dolphin.json`에 둡니다. Plasma Dolphin 사용자 서비스를 쓰는 경우 [서비스 설정](systemd/plasma-dolphin.service.d/)을 `~/.config/systemd/user/plasma-dolphin.service.d/`에 복사합니다.
 - Cliamp는 `cliamp`, `tmux`, `python-dbus`, `python-gobject`가 필요합니다. 스크립트 두 개를 설치하고 [서비스 파일](systemd/cliamp-tray.service)을 `~/.config/systemd/user/`에 복사한 뒤 `systemctl --user daemon-reload`를 실행합니다. `cliamp-dock --background`로 트레이 기동을 확인합니다.
-- `omarchy-restore-open-apps`는 `python-gobject`와 Hyprland 세션이 필요합니다. `~/.local/bin/omarchy-restore-open-apps --show`로 감지되는 앱을 확인할 수 있습니다. 로그인 시 복원하려면 `autostart.lua`의 해당 줄을 적용합니다. 앱 목록은 로컬 상태 디렉터리에 기록됩니다.
+- [Encore](encore/README.md)는 창 배치와 세션을 자동 저장하고 로그인 시 복원합니다.
+- Encore 또는 로그인 복원 훅이 설치되지 않은 경우 `omarchy-restore-open-apps`를 사용합니다. `omarchy-restore-open-apps`는 `python-gobject`와 Hyprland 세션이 필요합니다. `~/.local/bin/omarchy-restore-open-apps --show`로 감지되는 앱을 확인할 수 있습니다. 로그인 시 복원하려면 `autostart.lua`의 해당 줄을 적용합니다. 앱 목록은 로컬 상태 디렉터리에 기록됩니다.
 - OWE 테마 연동은 OWE 데몬과 `socat`을 사용할 때 `omarchy hook install theme-set config/scripts/10-owe-sync`로 설치합니다.
 
 ## 터미널과 화면

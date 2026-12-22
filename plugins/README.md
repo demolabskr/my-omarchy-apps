@@ -6,7 +6,7 @@
 | `demolabskr.tray` | 트레이에서 앱 아이콘 고정 및 표시 |
 | `demolabskr.suspend` | 절전 버튼 |
 | `demolabskr.hibernate` | 최대절전 버튼. 해당 시스템에서 최대절전이 구성되어 있어야 합니다. |
-| `demolabskr.shutdown` | 종료 버튼 |
+| `demolabskr.shutdown` | 종료 버튼. Encore 설치 시 종료 전에 세션을 저장합니다. |
 | [`demolabskr.ram`](demolabskr.ram/README.md) | 3초마다 갱신되는 RAM 사용률 |
 | [`demolabskr.llm-usage`](demolabskr.llm-usage/README.md) | GPT(Codex), Claude, OpenCode 남은 사용량을 바에 표시. 의존성과 확인 방법은 해당 README에 있습니다. |
 

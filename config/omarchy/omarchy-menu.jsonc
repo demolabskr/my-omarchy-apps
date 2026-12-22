@@ -4,5 +4,9 @@
   "trigger.capture.screenrecord.desktop-audio": {"label": "데스크톱 소리 (Ctrl + Alt + 2)"},
   "trigger.capture.screenrecord.microphone": {"label": "데스크톱 + 마이크 (Ctrl + Alt + 3)"},
   "trigger.capture.screenrecord.webcam": {"label": "데스크톱 + 마이크 + 웹캠 (Ctrl + Alt + 4)"},
-  "trigger.capture.screenrecord.mic-only": {"label": "마이크 소리만 (Ctrl + Alt + 5)", "icon": "", "action": "omarchy-capture-screenrecording --with-microphone-audio"}
+  "trigger.capture.screenrecord.mic-only": {"label": "마이크 소리만 (Ctrl + Alt + 5)", "icon": "", "action": "omarchy-capture-screenrecording --with-microphone-audio"},
+  "encore": {"icon": "󰕮", "label": "Layouts", "description": "Restore or save an Encore session layout", "aliases": ["layouts"], "when": "command -v encore-menu >/dev/null && command -v encore >/dev/null", "action": "encore-menu"},
+  "system.logout": {"icon": "󰍃", "label": "Logout", "action": "timeout 20 encore prepare-exit; omarchy-system logout"},
+  "system.reboot": {"icon": "󰜉", "label": "Reboot", "alt": "system.firmware", "action": "timeout 20 encore prepare-exit; omarchy-system reboot"},
+  "system.shutdown": {"icon": "󰐥", "label": "Shutdown", "action": "timeout 20 encore prepare-exit; omarchy-system shutdown"}
 }
