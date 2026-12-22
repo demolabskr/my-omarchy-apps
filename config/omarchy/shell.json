@@ -60,6 +60,9 @@
         },
         {
           "id": "demolabskr.workspaces"
+        },
+        {
+          "id": "cgranier.encore"
         }
       ],
       "right": [
@@ -71,9 +74,6 @@
             "Claude_status_icon_1",
             "cliamp-playback"
           ]
-        },
-        {
-          "id": "cgranier.encore"
         },
         {
           "id": "omarchy.keyboard-layout"

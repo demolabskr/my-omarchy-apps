@@ -23,6 +23,15 @@ omarchy plugin validate ~/.config/omarchy/plugins/cgranier.encore
 omarchy agent look plugin ~/.config/omarchy/plugins/cgranier.encore
 ```
 
+상단 바 왼쪽의 작업공간 표시 옆에 Encore 이름을 표시하려면 아래 설정을 적용합니다. `encore-setup`이 사용자 플러그인 파일을 갱신하므로 업데이트 후에도 필요한 경우 다시 적용합니다.
+
+```sh
+sed -i 's/^    text: "󰕮"$/    text: "󰕮 Encore"/' ~/.config/omarchy/plugins/cgranier.encore/EncoreWidget.qml
+omarchy bar move cgranier.encore --section left --index 2
+omarchy plugin validate ~/.config/omarchy/plugins/cgranier.encore
+omarchy restart shell
+```
+
 ## 확인
 
 ```sh
