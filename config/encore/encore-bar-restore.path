@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch Encore's bar widget and layout for update changes
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%E/omarchy/plugins/cgranier.encore/EncoreWidget.qml
+PathChanged=%E/omarchy/shell.json
+
+[Install]
+WantedBy=graphical-session.target

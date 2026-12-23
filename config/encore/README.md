@@ -15,22 +15,19 @@ encore-setup
 
 `encore-setup`이 로그인 복원 훅, 사용자 systemd 서비스, `cgranier.encore` 바 위젯, 메뉴와 전원 동작, Encore UI 창 규칙, 에이전트 스킬을 설치합니다. 기존 `omarchy-restore-open-apps`를 사용했다면 [autostart.lua](../hyprland/autostart.lua)의 조건부 실행을 적용하고 이전 감시 프로세스를 종료하거나 다음 로그인부터 설정을 적용합니다. [종료 버튼](../../plugins/demolabskr.shutdown/)을 함께 설치하면 종료 전 `encore prepare-exit`이 실행됩니다.
 
-Omarchy 4.6.1에서 Encore 0.5.0 위젯의 `Theme.accent` 참조는 QML 오류를 일으킵니다. 해당 참조가 남아 있는 버전에서는 설치 또는 업데이트 후 사용자 플러그인에 다음 수정을 적용합니다.
+## 상단 바 위치 유지
+
+Encore 0.5.2의 `encore-setup`은 업데이트 시 사용자 플러그인 파일을 교체하고 위젯을 오른쪽에 배치합니다. 다음 사용자 systemd 서비스와 경로 감시 유닛을 설치하면 로그인 및 업데이트 후 왼쪽 세 번째 자리에 Encore 이름과 아이콘을 자동으로 복구합니다. Encore 0.5.0의 `Theme.accent` 호환성 오류도 함께 수정합니다. `jq`와 Omarchy CLI가 필요합니다.
 
 ```sh
-sed -i 's/color: Theme\.accent/color: Commons.Color.accent/' ~/.config/omarchy/plugins/cgranier.encore/EncoreWidget.qml
-omarchy plugin validate ~/.config/omarchy/plugins/cgranier.encore
-omarchy agent look plugin ~/.config/omarchy/plugins/cgranier.encore
+install -Dm755 config/encore/encore-bar-restore ~/.local/bin/encore-bar-restore
+install -Dm644 config/encore/encore-bar-restore.service ~/.config/systemd/user/encore-bar-restore.service
+install -Dm644 config/encore/encore-bar-restore.path ~/.config/systemd/user/encore-bar-restore.path
+systemctl --user daemon-reload
+systemctl --user enable --now encore-bar-restore.path encore-bar-restore.service
 ```
 
-상단 바 왼쪽의 작업공간 표시 옆에 Encore 이름을 표시하려면 아래 설정을 적용합니다. `encore-setup`이 사용자 플러그인 파일을 갱신하므로 업데이트 후에도 필요한 경우 다시 적용합니다.
-
-```sh
-sed -i 's/^    text: "󰕮"$/    text: "󰕮 Encore"/' ~/.config/omarchy/plugins/cgranier.encore/EncoreWidget.qml
-omarchy bar move cgranier.encore --section left --index 2
-omarchy plugin validate ~/.config/omarchy/plugins/cgranier.encore
-omarchy restart shell
-```
+위젯을 다른 위치로 옮기려면 먼저 `systemctl --user disable --now encore-bar-restore.path encore-bar-restore.service`를 실행합니다.
 
 ## 확인
 
@@ -38,6 +35,8 @@ omarchy restart shell
 encore --version
 systemctl --user is-enabled encore-watch.service
 systemctl --user is-active encore-watch.service
+systemctl --user is-active encore-bar-restore.path
+omarchy plugin validate ~/.config/omarchy/plugins/cgranier.encore
 encore doctor
 encore list
 encore restore last --dry-run

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy"
+widget="$config_dir/plugins/cgranier.encore/EncoreWidget.qml"
+shell_config="$config_dir/shell.json"
+
+[[ -f "$widget" && -f "$shell_config" ]] || exit 0
+
+# Leave an uninstalled or disabled widget alone.
+if ! jq -e 'any(.bar.layout[]?[]?; .id == "cgranier.encore")' "$shell_config" >/dev/null; then
+  exit 0
+fi
+
+if grep -Eq '^    text: "󰕮"$|color: Theme\.accent' "$widget"; then
+  sed -i \
+    -e 's/^    text: "󰕮"$/    text: "󰕮 Encore"/' \
+    -e 's/color: Theme\.accent/color: Commons.Color.accent/' \
+    "$widget"
+  omarchy plugin validate "$(dirname "$widget")"
+fi
+
+if ! jq -e '(.bar.layout.left // []) as $left | ($left[2].id // $left[-1].id) == "cgranier.encore"' "$shell_config" >/dev/null; then
+  omarchy bar move cgranier.encore --section left --index 2
+fi

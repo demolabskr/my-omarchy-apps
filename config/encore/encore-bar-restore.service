@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore Encore's bar label and position
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/encore-bar-restore
+
+[Install]
+WantedBy=graphical-session.target
