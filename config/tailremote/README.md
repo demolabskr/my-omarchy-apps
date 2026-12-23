@@ -9,7 +9,10 @@ Omarchy x86_64의 Hyprland 세션과 Tailscale이 필요합니다. Tailscale 관
    awk '$2 == "tailremote-x86_64.pkg.tar.zst" { print }' SHA256SUMS.txt | sha256sum -c &&
      sudo pacman -U --noscriptlet tailremote-x86_64.pkg.tar.zst
    systemctl --user enable --now tailremote-host.service
+   systemctl --user add-wants graphical-session.target tailremote-host.service
    ```
+
+   Omarchy의 UWSM 세션은 `graphical-session.target`을 활성화합니다. 패키지의 기본 `hyprland-session.target`이 활성화되지 않는 경우에도 TailRemote가 그래픽 로그인 시 시작되도록 의존성을 추가합니다.
 
 3. 앱 런처에서 **TailRemote**를 열어 QR 코드와 HTTPS 주소를 확인합니다. 스마트폰에서 같은 Tailscale 네트워크에 연결하고, 카메라로 QR 코드를 스캔하거나 브라우저에서 주소를 엽니다.
 
@@ -17,6 +20,7 @@ Omarchy x86_64의 Hyprland 세션과 Tailscale이 필요합니다. Tailscale 관
 
 ```sh
 systemctl --user is-active tailremote-host.service
+systemctl --user list-dependencies graphical-session.target | grep tailremote-host.service
 tailremote status
 tailscale serve status
 ```
