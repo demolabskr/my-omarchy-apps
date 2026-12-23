@@ -12,6 +12,29 @@ Host example-test
 
 The authentication preference in this example is for password-based servers. Verify the alias with `ssh -G example-test` and connect from the terminal with `ssh example-test`. Enter the password when prompted and verify any unfamiliar host key with the server administrator.
 
+## Inbound access from macOS over Tailscale
+
+Both devices need Tailscale access, and the Omarchy host needs a running OpenSSH server reachable on TCP port 22. Check with `systemctl is-active sshd.service` and `tailscale status`.
+
+Use the public key belonging to the Mac's SSH client and confirm its fingerprint with `ssh-keygen -lf ~/.ssh/id_ed25519.pub` on macOS. On Omarchy, create `~/.ssh/authorized_keys` with permissions `600` in the `700`-permission `~/.ssh` directory. Append an entry with the Mac's actual Tailscale IP and public key, preserving existing entries. The following is an example of its format.
+
+```text
+from="100.64.0.10" ssh-ed25519 <public-key> mac-client
+```
+
+On macOS, add an unused SSH alias to `~/.ssh/config` before wildcard entries. Replace the hostname and user with the Omarchy account and Tailscale DNS name.
+
+```sshconfig
+Host omarchy-remote
+    HostName example.example-tailnet.ts.net
+    User example-user
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+```
+
+Obtain the Omarchy host's public SSH host key from `/etc/ssh/ssh_host_ed25519_key.pub` over a trusted connection, verify its fingerprint with `ssh-keygen -lf` and add it under the server's Tailscale DNS name in the Mac's `~/.ssh/known_hosts`. Verify access from macOS using `ssh -o BatchMode=yes omarchy-remote 'id -un; hostname'`.
+
 ## Password storage in the desktop keyring
 
 The optional helper requires `libsecret` (`secret-tool`) and an unlocked Secret Service keyring, such as GNOME Keyring. Install it locally:
