@@ -23,6 +23,12 @@ omarchy-agent-usage-update --limits-only codex claude opencode
 
 - GPT: Codex CLI 로그인(`~/.codex/auth.json`)으로 ChatGPT 플랜의 5시간·7일 한도를 받아 옵니다.
 - Claude: Claude Code 로그인(`~/.claude/.credentials.json`)으로 5시간·7일·모델별 한도를 받아 옵니다. 로그인 파일이 없으면 `로그인`이 표시되므로 `claude auth login`을 실행합니다.
+
+  Claude Code에 저장된 액세스 토큰은 8시간쯤 지나면 만료되고, CLI를 실행할 때만 갱신됩니다. Claude를 데스크톱 앱으로만 쓰면 토큰이 만료되어 수집기가 마지막으로 받은 한도를 계속 보여 줍니다. 위젯은 이 상태를 감지하면 아래 명령을 한 번 실행해 토큰을 갱신하고 Claude 한도를 다시 받아 옵니다. `/usage`는 로컬 명령이라 모델을 호출하지 않으며, 세션 기록도 남기지 않습니다. 실패하면 30분 뒤에 다시 시도합니다.
+
+  ```bash
+  claude -p /usage --no-session-persistence --strict-mcp-config
+  ```
 - OpenCode: OpenCode Go 구독이 있으면 5시간·7일·월간 한도를, 없으면 OpenCode 기록에서 집계한 오늘과 최근 7일 토큰 수를 표시합니다.
 
 ## 의존성

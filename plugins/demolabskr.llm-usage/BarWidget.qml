@@ -31,7 +31,7 @@ BarWidget {
   property real nowMs: Date.now()
   property real lastRefreshMs: 0
   property bool popupOpen: false
-  readonly property bool refreshing: updateProcess.running
+  readonly property bool refreshing: updateProcess.running || renewProcess.running
 
   readonly property var services: {
     var out = []
@@ -212,9 +212,35 @@ BarWidget {
   function refresh(force) {
     nowMs = Date.now()
     if (!force && !isLeader()) return
-    if (updateProcess.running) return
-    updateProcess.command = ["omarchy-agent-usage-update", "--limits-only"].concat(serviceIds)
+    runUpdate(serviceIds)
+  }
+
+  function runUpdate(ids) {
+    if (updateProcess.running || renewProcess.running) return
+    updateProcess.command = ["omarchy-agent-usage-update", "--limits-only"].concat(ids)
     updateProcess.running = true
+  }
+
+  // Claude Code's saved access token lives about eight hours and only the CLI
+  // renews it. When it's used through another app, the token lapses and the
+  // collector keeps showing the last limits it saw. `claude -p /usage` is a
+  // local command: it makes no model request, costs nothing, and renews the
+  // token on the way, after which the collector can read live limits again.
+  readonly property int renewRetryMs: 30 * 60000
+  property real lastRenewMs: 0
+
+  function claudeTokenLapsed(record) {
+    if (!record || record.limitsStale !== true) return false
+    return /limits paused/i.test(String(record.usageStatusText || ""))
+      || /access token has lapsed/i.test(String(record.authHelpText || ""))
+  }
+
+  function maybeRenewClaude() {
+    if (!claudeTokenLapsed(records.claude) || !isLeader()) return
+    if (renewProcess.running || updateProcess.running) return
+    if (Date.now() - lastRenewMs < renewRetryMs) return
+    lastRenewMs = Date.now()
+    renewProcess.running = true
   }
 
   FileView {
@@ -232,7 +258,10 @@ BarWidget {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.setRecord("claude", text())
+    onLoaded: {
+      root.setRecord("claude", text())
+      root.maybeRenewClaude()
+    }
     onLoadFailed: root.clearRecord("claude")
   }
   FileView {
@@ -257,6 +286,18 @@ BarWidget {
     stderr: StdioCollector {
       waitForEnd: true
       onStreamFinished: if (text.trim() !== "") console.warn("llm-usage", text.trim().slice(0, 400))
+    }
+  }
+
+  Process {
+    id: renewProcess
+    running: false
+    workingDirectory: root.home + "/.local/state"
+    command: ["timeout", "90", "claude", "-p", "/usage", "--no-session-persistence", "--strict-mcp-config"]
+    stdout: StdioCollector { waitForEnd: true }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) console.warn("llm-usage", "claude -p /usage exited with " + exitCode)
+      root.runUpdate(["claude"])
     }
   }
 
