@@ -6,6 +6,8 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 ## Hyprland와 Omarchy 셸
 
+[Shure MV7 한국어 음성 명령](voice/README.md)은 Alt + Space로 녹음을 시작하고 종료합니다.
+
 1. [스크립트](scripts/) 중 필요한 파일을 `install -Dm755 config/scripts/<이름> ~/.local/bin/<이름>`으로 설치합니다.
 2. [Hyprland Lua 조각](hyprland/)을 같은 이름의 `~/.config/hypr/` 파일에 합칩니다. Dolphin 단축키는 `dolphin-compact`가 필요합니다. 다운로드 폴더는 기본값이 `~/Downloads`이며 세션 환경 변수 `OMARCHY_DOWNLOADS_DIR`로 바꿀 수 있습니다.
 3. 화면 녹화 메뉴의 키를 [메뉴 설정](omarchy/omarchy-menu.jsonc)에서 `~/.config/omarchy/extensions/omarchy-menu.jsonc`의 객체 안으로 병합합니다. 한국어 시계, 세계 시계, 상단 바 및 숨김 독은 [셸 설정](omarchy/shell.json)의 해당 키를 `~/.config/omarchy/shell.json`에 합칩니다. [플러그인](../plugins/README.md)을 먼저 설치하고, 독의 고정 앱 목록은 설치한 앱에 맞춥니다.

@@ -1,0 +1,108 @@
+#!/usr/bin/python
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+
+UNIT = "omarchy-voice.service"
+DATA = Path.home() / ".local/share/omarchy-voice"
+COMMANDS = {
+    "브라우저 열어": ["omarchy-launch-browser"],
+    "파일 관리자 열어": ["dolphin"],
+    "소리 줄여": ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"],
+    "소리 키워": ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", "-l", "1"],
+    "음소거": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "1"],
+    "음소거 해제": ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "0"],
+    "다음 작업 공간으로 이동": ["hyprctl", "dispatch", "workspace", "e+1"],
+    "이전 작업 공간으로 이동": ["hyprctl", "dispatch", "workspace", "e-1"],
+}
+
+
+def notify(message):
+    subprocess.run(["notify-send", "-t", "2200", "음성 명령", message])
+
+
+def match(text):
+    clean = unicodedata.normalize("NFC", text).strip().rstrip(".!?。")
+    return next((phrase for phrase in COMMANDS
+                 if phrase.replace(" ", "") == "".join(clean.split())), None)
+
+
+def recognize(audio):
+    cli = DATA / "usr/bin/whisper-cli"
+    env = os.environ.copy()
+    if cli.exists():
+        env["LD_LIBRARY_PATH"] = str(DATA / "usr/lib")
+        flags = Path("/proc/cpuinfo").read_text().splitlines()
+        cpu = next((line.split() for line in flags if line.startswith("flags")), [])
+        backend = "haswell" if {"avx2", "fma", "bmi2", "f16c"} <= set(cpu) else "x64"
+        env["GGML_BACKEND_PATH"] = str(DATA / f"usr/lib/ggml/libggml-cpu-{backend}.so")
+    result = subprocess.run(
+        [str(cli) if cli.exists() else "whisper-cli", "-m", DATA / "base.bin",
+         "-l", "ko", "-nt", "-np", "-nf", "-ac", "512", "-bs", "1", "-bo", "1", "-t", "4", "-f", audio],
+        env=env, capture_output=True, text=True, timeout=25, check=True)
+    return match(result.stdout)
+
+
+def record():
+    stopped = False
+
+    def stop(*_):
+        nonlocal stopped
+        stopped = True
+
+    signal.signal(signal.SIGUSR1, stop)
+    sources = subprocess.check_output(["pactl", "list", "short", "sources"], text=True)
+    target = next((line.split()[1] for line in sources.splitlines()
+                   if line.split()[1].startswith("alsa_input.usb-Shure_Inc_Shure_MV7-")), None)
+    if not target:
+        notify("Shure MV7 연결을 확인해 줘.")
+        return
+    with tempfile.TemporaryDirectory(dir=os.environ["XDG_RUNTIME_DIR"]) as folder:
+        audio = Path(folder) / "command.wav"
+        with subprocess.Popen(["pw-record", "--target", target, "--rate=16000", "--channels=1",
+                               "--format=s16", audio]) as mic:
+            try:
+                start = time.monotonic()
+                notify("듣고 있어. Alt + Space를 다시 누르면 끝나.")
+                while not stopped and time.monotonic() - start < 8:
+                    if mic.poll() is not None:
+                        raise RuntimeError("Microphone stopped")
+                    time.sleep(0.05)
+            finally:
+                mic.send_signal(signal.SIGINT)
+                try:
+                    mic.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    mic.kill()
+        notify("음성 인식 중…")
+        phrase = recognize(audio)
+    if not phrase:
+        notify("등록된 명령을 인식하지 못했어.")
+        return
+    subprocess.run(COMMANDS[phrase], check=True)
+    notify(phrase)
+
+
+def toggle():
+    if subprocess.run(["systemctl", "--user", "is-active", "--quiet", UNIT]).returncode:
+        subprocess.run(["systemd-run", "--user", "--collect", "--quiet",
+                        "--unit=" + UNIT, os.path.abspath(__file__), "record"], check=True)
+    else:
+        subprocess.run(["systemctl", "--user", "kill", "--kill-whom=main",
+                        "--signal=USR1", UNIT], check=True)
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:] == ["record"]:
+            record()
+        else:
+            toggle()
+    except (OSError, subprocess.SubprocessError, RuntimeError):
+        notify("음성 명령 실행 실패. 마이크와 모델을 확인해 줘.")
+        sys.exit(1)
