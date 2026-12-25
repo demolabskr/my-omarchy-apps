@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Telegram
+TryExec=Telegram
+Exec=Telegram -- %U
+Icon=org.telegram.desktop
+Terminal=false
+NoDisplay=true
+StartupWMClass=TelegramDesktop

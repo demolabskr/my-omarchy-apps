@@ -79,7 +79,7 @@ Desktop coding agent full-access defaults: [application and verification instruc
 
 [마이슬랙 실행기 설정](my-slack/README.md)에서 한글 이름과 아이콘을 적용합니다.
 
-텔레그램은 `telegram-desktop` 패키지가 필요합니다. [독 앱 이름 표시와 Telegram 고정](../plugins/local.dock/README.md)을 적용하면 독 순서를 바꾼 뒤에도 Telegram 고정이 유지됩니다.
+[기본 독의 Telegram 고정](telegram-dock/README.md)은 실행기 별칭으로 독 순서를 변경해도 고정을 유지합니다.
 
 ## Ego Lite Spaces
 
