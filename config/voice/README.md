@@ -30,4 +30,6 @@ hyprctl configerrors
 
 ## 확인
 
+방해 금지 모드에서도 Hyprland 화면 알림으로 녹음 시작과 인식 결과를 표시합니다. `hyprctl notify`가 실패하면 `notify-send`를 사용합니다. `omarchy-shell notifications isDnd`가 `on`일 때 Alt + Space를 누르면 “듣고 있어” 안내가 표시되는지 확인합니다.
+
 `pactl list short sources`에서 Shure MV7 입력을 확인합니다. 시스템 기본 입력도 바꾸려면 `wpctl status`에서 Sources 아래에 있는 MV7 번호를 찾아 `wpctl set-default 번호`를 실행합니다. 단축키로 “소리 줄여”를 말하고 `wpctl get-volume @DEFAULT_AUDIO_SINK@`로 결과를 확인합니다. 오류 기록은 `journalctl --user -u omarchy-voice.service`에서 확인합니다.

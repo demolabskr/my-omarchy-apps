@@ -23,6 +23,15 @@ COMMANDS = {
 
 
 def notify(message):
+    # Keep interactive feedback visible without changing Do Not Disturb.
+    try:
+        result = subprocess.run(
+            ["hyprctl", "notify", "-1", "2200", "rgb(89b4fa)", "음성 명령 · " + message],
+            capture_output=True, timeout=1)
+        if result.returncode == 0:
+            return
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     subprocess.run(["notify-send", "-t", "2200", "음성 명령", message])
 
 
