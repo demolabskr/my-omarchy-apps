@@ -1,6 +1,8 @@
 # Shure MV7 한국어 음성 명령
 
-Alt + Space를 누르고 명령 하나를 말한 뒤 같은 키를 다시 누릅니다. 8초 뒤에는 자동으로 녹음이 끝납니다. 녹음은 사용자 런타임 디렉터리에서 처리한 뒤 삭제합니다. USB MV7이 없으면 연결 안내가 뜹니다.
+기본 상태에서는 Alt + Space가 비활성화되어 있습니다. 사용하려면 `~/.config/hypr/bindings.lua`에서 “Korean voice commands” 줄의 앞부분에 있는 `--`를 지웁니다. 다시 끄려면 같은 줄 앞에 `--`를 붙이고 `hl.unbind("ALT + SPACE")`는 유지합니다. 저장 후 `hyprctl reload`와 `hyprctl configerrors`를 실행합니다. 꺼진 상태에서는 `hyprctl binds -j | grep 'Korean voice commands'`의 출력이 없습니다.
+
+활성화한 뒤 Alt + Space를 누르고 명령 하나를 말한 뒤 같은 키를 다시 누릅니다. 8초 뒤에는 자동으로 녹음이 끝납니다. 녹음은 사용자 런타임 디렉터리에서 처리한 뒤 삭제합니다. USB MV7이 없으면 연결 안내가 뜹니다.
 
 - 안녕 / 안녕하세요 / 안녕하십니까 (화면에 인사 표시)
 - 브라우저 열어 / 파일 관리자 열어
