@@ -10,6 +10,7 @@ import unicodedata
 
 UNIT = "omarchy-voice.service"
 DATA = Path.home() / ".local/share/omarchy-voice"
+GREETINGS = {"안녕", "안녕하세요", "안녕하십니까"}
 COMMANDS = {
     "브라우저 열어": ["omarchy-launch-browser"],
     "파일 관리자 열어": ["dolphin"],
@@ -36,9 +37,10 @@ def notify(message):
 
 
 def match(text):
-    clean = unicodedata.normalize("NFC", text).strip().rstrip(".!?。")
-    return next((phrase for phrase in COMMANDS
-                 if phrase.replace(" ", "") == "".join(clean.split())), None)
+    clean = "".join(unicodedata.normalize("NFC", text).split()).rstrip(".!?。~")
+    if clean in GREETINGS:
+        return "안녕"
+    return next((phrase for phrase in COMMANDS if phrase.replace(" ", "") == clean), None)
 
 
 def recognize(audio):
@@ -54,7 +56,9 @@ def recognize(audio):
         [str(cli) if cli.exists() else "whisper-cli", "-m", DATA / "base.bin",
          "-l", "ko", "-nt", "-np", "-nf", "-ac", "512", "-bs", "1", "-bo", "1", "-t", "4", "-f", audio],
         env=env, capture_output=True, text=True, timeout=25, check=True)
-    return match(result.stdout)
+    text = " ".join(result.stdout.split())
+    # Whisper can emit a lone dash for silence.
+    return text if any(char.isalnum() for char in text) else ""
 
 
 def record():
@@ -89,9 +93,16 @@ def record():
                 except subprocess.TimeoutExpired:
                     mic.kill()
         notify("음성 인식 중…")
-        phrase = recognize(audio)
+        text = recognize(audio)
+    if not text:
+        notify("말소리를 인식하지 못했어. 마이크 입력을 확인해 줘.")
+        return
+    phrase = match(text)
+    if phrase == "안녕":
+        notify("안녕! 잘 들려.")
+        return
     if not phrase:
-        notify("등록된 명령을 인식하지 못했어.")
+        notify(f"등록되지 않은 명령이야. 들린 말은 “{text[:60]}”")
         return
     subprocess.run(COMMANDS[phrase], check=True)
     notify(phrase)
