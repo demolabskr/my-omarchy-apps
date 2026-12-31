@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eu
+cd "$HOME/.local"
+base="$PWD/lib/sharex-canary"
+apps=share/applications
+startup="$HOME/.config/autostart/ShareX.desktop"
+backup="$base/before-switch"
+test -x "$base/run"
+test -x "$base/app/sharex"
+test -L bin/sharex
+mkdir -m 700 "$backup"
+cp -a bin/sharex "$startup" "$apps"/sharex*.desktop "$apps/com.getsharex.ShareX.Canary.desktop" "$backup/"
+ln -sfn "$base/run" bin/sharex
+sed -i "s|^Exec=.*|Exec=$PWD/bin/sharex -silent|;s|^Icon=.*|Icon=$base/sharex.png|" "$startup"
+sed "s|^Exec=sharex |Exec=$PWD/bin/sharex |;s|^Icon=.*|Icon=$base/sharex.png|" "$base/sharex.desktop" > "$apps/com.getsharex.ShareX.Canary.desktop"
+mv "$apps/sharex.desktop" "$backup/old-launcher.desktop"
+for entry in "$apps"/sharex-sharex_{sxcu,sxie}.desktop; do
+    sed -i "s|^Exec=[^ ]* |Exec=$PWD/bin/sharex |;s|^Icon=.*|Icon=$base/sharex.png|" "$entry"
+done
+update-desktop-database "$apps"

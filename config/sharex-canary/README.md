@@ -16,3 +16,9 @@ journalctl --user -u sharex-canary-test -n 20
 systemctl --user stop sharex-canary-test
 sharex -silent
 ```
+
+## 기본 앱 전환
+
+기존 사용자 설치의 ~/.local/bin/sharex 심볼릭 링크와 ShareX.desktop 자동 시작 항목, sxcu 및 sxie 연결이 있는 환경에서 사용합니다. desktop-file-utils가 필요합니다. 비교 실행을 확인한 뒤 이 폴더에서 bash activate를 한 번 실행합니다. 이전 실행기와 링크는 설치 폴더의 before-switch에 보관합니다. 앱 설정과 캡처가 app/ShareX에 있으므로 업데이트할 때 이 폴더를 보존합니다.
+
+sharex --version으로 버전을 확인하고 다시 로그인한 뒤 영역 캡처를 시험합니다. 기본 앱 전환 후에는 위 비교 실행용 복귀 명령 대신 Canary를 종료하고 before-switch의 sharex 링크를 ~/.local/bin에, ShareX.desktop을 ~/.config/autostart에, 나머지 원래 desktop 파일을 ~/.local/share/applications에 복원합니다. old-launcher.desktop은 sharex.desktop의 사본입니다.
