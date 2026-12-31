@@ -26,3 +26,5 @@ sharex --version으로 버전을 확인하고 다시 로그인한 뒤 영역 캡
 ## 기존 캡처 폴더 공유
 
 Canary를 종료하고 app/ShareX/ApplicationConfig.json을 백업합니다. UseCustomScreenshotsPath를 true로 설정하고 CustomScreenshotsPath에 기존 Screenshots 폴더의 절대 경로를 입력합니다. SaveImageSubFolderPattern을 %y-%mo로 지정하면 연월별로 저장합니다. Canary를 다시 실행하고 해당 월 폴더에 쓰기 권한이 있는지 확인합니다.
+
+사진 폴더로 이전할 때는 두 앱을 종료하고 기존 Screenshots 폴더를 "$(xdg-user-dir PICTURES)/ShareX"로 옮깁니다. 이동 전에 대상 경로가 존재하지 않는지 확인하고 기존 경로에 새 폴더를 가리키는 심볼릭 링크를 만들어 과거 기록을 유지합니다. 두 버전의 CustomScreenshotsPath에 새 절대 경로를 입력하고 UseCustomScreenshotsPath를 true로 지정합니다.
